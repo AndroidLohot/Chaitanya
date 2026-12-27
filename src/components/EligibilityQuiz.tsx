@@ -13,8 +13,10 @@ interface EligibilityQuizProps {
   lang: Lang;
   t: UIStrings;
   checkedMap: Record<string, number[]>;
+  bookmarkedIds?: string[];
   speakingId: string | null;
   onToggleSpeak: (id: string, text: string) => void;
+  onToggleBookmark?: (portalId: string) => void;
   onOpenChecklist: (portal: PortalItem) => void;
   onPrint?: (portal: PortalItem) => void;
   onSelectState: (code: string) => void;
@@ -24,8 +26,10 @@ export function EligibilityQuiz({
   lang,
   t,
   checkedMap,
+  bookmarkedIds = [],
   speakingId,
   onToggleSpeak,
+  onToggleBookmark,
   onOpenChecklist,
   onPrint,
   onSelectState,
@@ -33,8 +37,10 @@ export function EligibilityQuiz({
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<{
     age?: string;
+    disability?: string;
     udid?: string;
     need?: string;
+    goal?: string;
     state?: string;
   }>({});
 
@@ -79,10 +85,9 @@ export function EligibilityQuiz({
     <section
       id="quiz"
       aria-labelledby="quiz-heading"
-      className="py-14 border-t"
-      style={{ borderColor: 'var(--border)' }}
+      className="py-8 sm:py-10"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div className="max-w-2xl">
@@ -297,6 +302,8 @@ export function EligibilityQuiz({
                     reason={reason[lang]}
                     checkedCount={(checkedMap[portal.id] || []).length}
                     isSpeaking={speakingId === speakKey}
+                    isBookmarked={bookmarkedIds.includes(portal.id)}
+                    onToggleBookmark={onToggleBookmark ? () => onToggleBookmark(portal.id) : undefined}
                     onToggleSpeak={() =>
                       onToggleSpeak(
                         speakKey,

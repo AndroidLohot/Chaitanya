@@ -30,10 +30,12 @@ interface DocumentToolsProps {
 }
 
 export function DocumentTools({ lang, t, speakingId, onToggleSpeak }: DocumentToolsProps) {
+  const [activeTool, setActiveTool] = useState<'photo' | 'pdf'>('photo');
   // --- Photo Resizer State ---
   const [presetId, setPresetId] = useState(PHOTO_PRESETS[0].id);
   const [rangeId, setRangeId] = useState(PHOTO_TARGET_RANGES[0].id);
   const [cropAlign, setCropAlign] = useState<'top' | 'center' | 'bottom'>('top');
+  const [cleanSignature, setCleanSignature] = useState(false);
   const [origPhotoUrl, setOrigPhotoUrl] = useState<string | null>(null);
   const [origPhotoName, setOrigPhotoName] = useState<string>('');
   const [origPhotoSizeKB, setOrigPhotoSizeKB] = useState<number>(0);
@@ -72,7 +74,8 @@ export function DocumentTools({ lang, t, speakingId, onToggleSpeak }: DocumentTo
       preset.height,
       range.minKB,
       range.maxKB,
-      cropAlign
+      cropAlign,
+      cleanSignature
     )
       .then((res) => {
         if (!active) {
@@ -93,7 +96,7 @@ export function DocumentTools({ lang, t, speakingId, onToggleSpeak }: DocumentTo
     return () => {
       active = false;
     };
-  }, [origPhotoUrl, presetId, rangeId, cropAlign]);
+  }, [origPhotoUrl, presetId, rangeId, cropAlign, cleanSignature]);
 
   useEffect(() => {
     return () => {
@@ -195,16 +198,15 @@ export function DocumentTools({ lang, t, speakingId, onToggleSpeak }: DocumentTo
     <section
       id="tools"
       aria-labelledby="tools-heading"
-      className="py-14 border-t"
-      style={{ borderColor: 'var(--border)' }}
+      className="py-8 sm:py-10"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div className="max-w-2xl">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div className="max-w-xl">
             <h2 id="tools-heading" className="text-3xl font-bold tracking-tight mb-2">
               {t.toolsTitle}
             </h2>
-            <p className="text-lg" style={{ color: 'var(--ink-muted)' }}>
+            <p className="text-base sm:text-lg" style={{ color: 'var(--ink-muted)' }}>
               {t.toolsDesc}
             </p>
           </div>
@@ -213,10 +215,14 @@ export function DocumentTools({ lang, t, speakingId, onToggleSpeak }: DocumentTo
             onClick={() =>
               onToggleSpeak(
                 toolsSpeakId,
-                `${t.toolsTitle}. ${t.toolsDesc} ${t.photoToolTitle}. ${t.photoToolDesc} ${t.pdfToolTitle}. ${t.pdfToolDesc}`
+                `${t.toolsTitle}. ${t.toolsDesc} ${
+                  activeTool === 'photo'
+                    ? `${t.photoToolTitle}. ${t.photoToolDesc}`
+                    : `${t.pdfToolTitle}. ${t.pdfToolDesc}`
+                }`
               )
             }
-            className="hc-border min-h-[46px] px-4 py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-2 self-start md:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+            className="hc-border min-h-[44px] px-4 py-2 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
             style={{
               backgroundColor: isSpeaking ? 'var(--accent)' : 'var(--surface)',
               color: isSpeaking ? 'var(--accent-ink)' : 'var(--ink)',
@@ -228,10 +234,49 @@ export function DocumentTools({ lang, t, speakingId, onToggleSpeak }: DocumentTo
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        {/* Clean 2-tab switcher so users see ONE simple tool at a time */}
+        <div
+          role="tablist"
+          aria-label={t.toolsTitle}
+          className="hc-border grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl border mb-6"
+          style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTool === 'photo'}
+            onClick={() => setActiveTool('photo')}
+            className="min-h-[50px] px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            style={{
+              backgroundColor: activeTool === 'photo' ? 'var(--surface)' : 'transparent',
+              color: activeTool === 'photo' ? 'var(--ink)' : 'var(--ink-muted)',
+              boxShadow: activeTool === 'photo' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+            }}
+          >
+            <FileImage className="w-5 h-5 shrink-0" style={{ color: activeTool === 'photo' ? 'var(--accent)' : 'currentColor' }} />
+            <span className="truncate">{t.photoToolTitle}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTool === 'pdf'}
+            onClick={() => setActiveTool('pdf')}
+            className="min-h-[50px] px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            style={{
+              backgroundColor: activeTool === 'pdf' ? 'var(--surface)' : 'transparent',
+              color: activeTool === 'pdf' ? 'var(--ink)' : 'var(--ink-muted)',
+              boxShadow: activeTool === 'pdf' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+            }}
+          >
+            <FileText className="w-5 h-5 shrink-0" style={{ color: activeTool === 'pdf' ? 'var(--accent)' : 'currentColor' }} />
+            <span className="truncate">{t.pdfToolTitle}</span>
+          </button>
+        </div>
+
+        <div>
           {/* TOOL 1: 20 KB – 50 KB Photo Resizer */}
           <div
-            className="hc-border rounded-2xl border p-6 sm:p-7"
+            className={`hc-border rounded-2xl border p-6 sm:p-8 ${activeTool === 'photo' ? 'block' : 'hidden'}`}
             style={{
               backgroundColor: 'var(--surface)',
               borderColor: 'var(--border)',
@@ -349,6 +394,32 @@ export function DocumentTools({ lang, t, speakingId, onToggleSpeak }: DocumentTo
               </div>
             </div>
 
+            {/* Signature / Thumb Background Cleaner */}
+            <label
+              htmlFor="clean-signature-toggle"
+              className="hc-border flex items-start gap-3 p-3.5 rounded-xl border mb-5 cursor-pointer"
+              style={{
+                backgroundColor: cleanSignature ? 'var(--accent-soft)' : 'var(--canvas)',
+                borderColor: cleanSignature ? 'var(--accent)' : 'var(--border)',
+              }}
+            >
+              <input
+                id="clean-signature-toggle"
+                type="checkbox"
+                checked={cleanSignature}
+                onChange={(e) => setCleanSignature(e.target.checked)}
+                className="w-5 h-5 mt-0.5 shrink-0 cursor-pointer accent-emerald-700"
+              />
+              <span className="text-sm leading-snug">
+                <strong className="block font-semibold" style={{ color: cleanSignature ? 'var(--accent-soft-ink)' : 'var(--ink)' }}>
+                  {t.cleanSignatureLabel}
+                </strong>
+                <span className="block mt-0.5" style={{ color: cleanSignature ? 'var(--accent-soft-ink)' : 'var(--ink-muted)' }}>
+                  {t.cleanSignatureHint}
+                </span>
+              </span>
+            </label>
+
             {photoError && (
               <p
                 className="rounded-lg border px-4 py-3 text-sm font-medium mb-4"
@@ -456,7 +527,7 @@ export function DocumentTools({ lang, t, speakingId, onToggleSpeak }: DocumentTo
 
           {/* TOOL 2: PDF Size Checker & Offline Compressor */}
           <div
-            className="hc-border rounded-2xl border p-6 sm:p-7"
+            className={`hc-border rounded-2xl border p-6 sm:p-8 ${activeTool === 'pdf' ? 'block' : 'hidden'}`}
             style={{
               backgroundColor: 'var(--surface)',
               borderColor: 'var(--border)',

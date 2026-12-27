@@ -4,19 +4,19 @@
 :root {
   --font-display: 'Bricolage Grotesque', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-body: 'Public Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --canvas: #f7f9f7;
+  --canvas: #f6f7f5;
   --surface: #ffffff;
-  --surface-subtle: #edf2ee;
-  --ink: #13201b;
-  --ink-muted: #42544d;
-  --border: #d2dcd6;
-  --border-strong: #9fb2a7;
+  --surface-subtle: #eff2ee;
+  --ink: #16211c;
+  --ink-muted: #4a5a53;
+  --border: #dfe5df;
+  --border-strong: #b4c0b8;
   --accent: #166534;
   --accent-hover: #14532d;
   --accent-ink: #ffffff;
-  --accent-soft: #e6f2ea;
+  --accent-soft: #e9f3ec;
   --accent-soft-ink: #14532d;
-  --link: #1e3a8a;
+  --link: #1d4ed8;
   --whatsapp: #126138;
   --whatsapp-hover: #0e4d2c;
   --danger-bg: #fef2f2;

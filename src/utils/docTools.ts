@@ -122,7 +122,8 @@ export async function resizePhotoToTarget(
   targetHeight: number,
   minKB: number,
   maxKB: number,
-  cropAlign: 'top' | 'center' | 'bottom'
+  cropAlign: 'top' | 'center' | 'bottom',
+  cleanSignature = false
 ): Promise<ResizePhotoResult> {
   const img = await loadImage(dataUrl);
   const targetRatio = targetWidth / targetHeight;
@@ -163,6 +164,36 @@ export async function resizePhotoToTarget(
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    if (cleanSignature) {
+      const imageData = ctx.getImageData(0, 0, w, h);
+      const data = imageData.data;
+      // Compute adaptive white-paper threshold from average brightness
+      let sum = 0;
+      const totalPx = data.length / 4;
+      for (let i = 0; i < data.length; i += 4) {
+        sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      }
+      const avg = sum / Math.max(1, totalPx);
+      const whiteCut = Math.min(220, Math.max(135, avg * 0.88));
+      const blackCut = Math.max(25, whiteCut - 85);
+      const span = Math.max(1, whiteCut - blackCut);
+      for (let i = 0; i < data.length; i += 4) {
+        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        let v: number;
+        if (lum >= whiteCut) {
+          v = 255;
+        } else if (lum <= blackCut) {
+          v = Math.round(lum * 0.35);
+        } else {
+          const t = (lum - blackCut) / span;
+          v = Math.round(blackCut * 0.35 + (255 - blackCut * 0.35) * Math.pow(t, 1.35));
+        }
+        data[i] = v;
+        data[i + 1] = v;
+        data[i + 2] = v;
+      }
+      ctx.putImageData(imageData, 0, 0);
+    }
     return c;
   };
 
