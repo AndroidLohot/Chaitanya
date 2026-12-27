@@ -1,0 +1,6 @@
+{
+  "name": "Chaitanya — Disability Welfare Portal Hub",
+  "description": "An accessible one-stop directory for Indian government disability portals, welfare schemes, voice search, eligibility quiz, and offline document preparation tools in English, Marathi, and Hindi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

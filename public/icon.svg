@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Chaitanya">
+  <rect width="512" height="512" rx="96" fill="#166534"/>
+  <!-- Outer subtle civic ring inside maskable safe zone (central 80%) -->
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#e6f2ea" stroke-width="18" opacity="0.28"/>
+  <!-- Accessible shield/petal + bold checkmark emblem -->
+  <path d="M256 108c46 42 104 60 128 66-8 106-52 178-128 228-76-50-120-122-128-228 24-6 82-24 128-66z" fill="#ffffff"/>
+  <path d="M204 260l36 36 74-82" fill="none" stroke="#166534" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

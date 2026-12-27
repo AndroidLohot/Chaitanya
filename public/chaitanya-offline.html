@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chaitanya — Indian Disability Welfare Portal Hub (Offline Edition)</title>
+<style>
+  :root {
+    --canvas: #f7f9f7;
+    --surface: #ffffff;
+    --surface-subtle: #edf2ee;
+    --ink: #13201b;
+    --ink-muted: #42544d;
+    --border: #d2dcd6;
+    --border-strong: #94a89d;
+    --accent: #166534;
+    --accent-hover: #14532d;
+    --accent-ink: #ffffff;
+    --accent-soft: #e6f2ea;
+    --accent-soft-ink: #14532d;
+    --danger-bg: #fef2f2;
+    --danger-ink: #991b1b;
+    --focus: #166534;
+    --link: #1e3a8a;
+  }
+  html.dark {
+    --canvas: #0d1411;
+    --surface: #141f1a;
+    --surface-subtle: #1b2a23;
+    --ink: #f1f6f3;
+    --ink-muted: #bdd0c7;
+    --border: #2b3f36;
+    --border-strong: #4b685b;
+    --accent: #15803d;
+    --accent-hover: #16a34a;
+    --accent-ink: #ffffff;
+    --accent-soft: #173324;
+    --accent-soft-ink: #bbf7d0;
+    --danger-bg: #351414;
+    --danger-ink: #fecaca;
+    --focus: #4ade80;
+    --link: #93c5fd;
+  }
+  html.high-contrast {
+    --canvas: #000000;
+    --surface: #0a0a0a;
+    --surface-subtle: #171717;
+    --ink: #ffffff;
+    --ink-muted: #f5f5f5;
+    --border: #ffffff;
+    --border-strong: #ffffff;
+    --accent: #facc15;
+    --accent-hover: #fde047;
+    --accent-ink: #000000;
+    --accent-soft: #1f1f1f;
+    --accent-soft-ink: #fde047;
+    --danger-bg: #000000;
+    --danger-ink: #ff9e9e;
+    --focus: #facc15;
+    --link: #fde047;
+  }
+  * { box-sizing: border-box; }
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", Roboto, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  body { margin: 0; line-height: 1.6; background: var(--canvas); color: var(--ink); }
+  html.comfort-spacing body { letter-spacing: 0.055em; word-spacing: 0.14em; line-height: 1.85; }
+  html.comfort-spacing h1, html.comfort-spacing h2, html.comfort-spacing h3 { letter-spacing: 0.03em; line-height: 1.35; }
+  *:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .skip-link {
+    position: absolute; left: -9999px; top: 0; z-index: 100;
+    padding: 12px 20px; background: var(--accent); color: var(--accent-ink); font-weight: 700;
+  }
+  .skip-link:focus { left: 0; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .header-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 64px;
+  }
+  .brand { font-size: 1.3rem; font-weight: 800; text-decoration: none; color: var(--ink); white-space: nowrap; }
+  nav { display: flex; gap: 20px; flex-wrap: nowrap; }
+  nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
+  nav a:hover { text-decoration: underline; }
+  @media (max-width: 720px) { nav { display: none; } }
+  .toolbar { background: var(--surface-subtle); border-bottom: 1px solid var(--border); padding: 10px 0; }
+  .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .group {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+  }
+  button, .btn {
+    font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); font-weight: 600; font-size: 0.92rem;
+    min-height: 44px; padding: 8px 14px; display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; text-decoration: none; white-space: nowrap;
+  }
+  html.high-contrast button, html.high-contrast .btn, html.high-contrast .card, html.high-contrast input, html.high-contrast select {
+    border-width: 2px;
+  }
+  .btn-primary {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-seg { min-height: 36px; padding: 6px 11px; border: none; background: transparent; border-radius: 6px; }
+  .btn-seg[aria-pressed="true"], .btn-seg[aria-selected="true"] {
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .btn-toggle-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn-copied { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent); }
+  .hero { padding: 44px 0 36px; }
+  .hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; margin: 0 0 16px; max-width: 22ch; }
+  .hero p { font-size: 1.12rem; color: var(--ink-muted); max-width: 62ch; margin: 0 0 24px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  section { padding: 44px 0; border-top: 1px solid var(--border); }
+  h2 { font-size: 1.85rem; margin: 0 0 8px; }
+  .lead { color: var(--ink-muted); font-size: 1.05rem; margin: 0 0 24px; max-width: 65ch; }
+  .search-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; margin-bottom: 24px;
+  }
+  .search-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  input[type="search"], select {
+    font: inherit; min-height: 50px; padding: 10px 14px; border-radius: 8px;
+    border: 1px solid var(--border-strong); background: var(--canvas); color: var(--ink);
+  }
+  input[type="search"] { flex: 1 1 260px; }
+  .quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+  .filter-bar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .filter-subrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border-radius: 10px; background: var(--surface-subtle); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; display: flex; flex-direction: column;
+  }
+  .card-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 8px; }
+  .card h3 { font-size: 1.25rem; margin: 0 0 4px; }
+  .card .dept { font-size: 0.9rem; color: var(--ink-muted); margin: 0 0 12px; }
+  .card .desc { margin: 0 0 12px; }
+  .card-contacts { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.86rem; margin-bottom: 12px; }
+  .card-contacts a { color: var(--link); text-decoration: underline; word-break: break-word; }
+  .card-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+  .card-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 480px) { .card-row-2 { grid-template-columns: 1fr; } }
+  .quiz-box, .tool-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+  .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 18px; }
+  .quiz-opt { min-height: 60px; justify-content: flex-start; text-align: left; font-size: 1.05rem; padding: 14px 18px; white-space: normal; }
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .preview-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .preview-frame { border: 1px solid var(--border); border-radius: 8px; background: var(--surface-subtle); aspect-ratio: 4 / 5; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .preview-frame img { max-width: 100%; max-height: 100%; }
+  .status-ok { background: var(--accent-soft); color: var(--accent-soft-ink); padding: 12px 14px; border-radius: 8px; font-weight: 600; margin: 12px 0; }
+  .status-warn { background: var(--danger-bg); color: var(--danger-ink); padding: 12px 14px; border-radius: 8px; font-weight: 600; margin: 12px 0; }
+  .limit-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 2px solid var(--border-strong); border-radius: 16px;
+    max-width: 660px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 26px;
+  }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 8px; cursor: pointer; background: var(--canvas);
+  }
+  .check-item.done { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent); text-decoration: line-through; }
+  .check-item input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  footer { background: var(--surface); border-top: 1px solid var(--border); padding: 28px 0; color: var(--ink-muted); font-size: 0.92rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .match-note { background: var(--accent-soft); color: var(--accent-soft-ink); padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; margin-bottom: 10px; }
+  .print-sheet { display: none; }
+  @media print {
+    @page { margin: 14mm; }
+    html, body { background: #fff !important; color: #000 !important; font-size: 12pt !important; letter-spacing: 0 !important; word-spacing: 0 !important; }
+    header, .toolbar, main, footer, .modal-backdrop, .skip-link { display: none !important; }
+    .print-sheet { display: block !important; color: #000 !important; background: #fff !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header>
+  <div class="container header-row">
+    <a class="brand" href="#top" id="brandName">Chaitanya</a>
+    <nav aria-label="Main navigation">
+      <a href="#portals" id="navPortals">Portals</a>
+      <a href="#quiz" id="navQuiz">Eligibility Quiz</a>
+      <a href="#tools" id="navTools">Document Tools</a>
+    </nav>
+    <a href="#portals" class="btn btn-primary" id="headerCta">Find a Scheme</a>
+  </div>
+</header>
+
+<div class="toolbar" role="region" aria-label="Accessibility and language controls">
+  <div class="container toolbar-row">
+    <div class="group" role="group" aria-label="Language">
+      <button type="button" class="btn-seg" data-lang="en" aria-pressed="true">English</button>
+      <button type="button" class="btn-seg" data-lang="mr" aria-pressed="false">मराठी</button>
+      <button type="button" class="btn-seg" data-lang="hi" aria-pressed="false">हिन्दी</button>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <div class="group" role="group" aria-label="Display mode">
+        <button type="button" class="btn-seg" data-theme="light" aria-pressed="true" id="themeLightBtn">Light</button>
+        <button type="button" class="btn-seg" data-theme="dark" aria-pressed="false" id="themeDarkBtn">Dark</button>
+        <button type="button" class="btn-seg" data-theme="high-contrast" aria-pressed="false" id="themeContrastBtn">High Contrast</button>
+      </div>
+      <div class="group" role="group" aria-label="Text size">
+        <button type="button" class="btn-seg" id="fontDec" aria-label="Decrease text size">A-</button>
+        <span class="tabular" id="fontLabel" style="padding:0 6px; font-size:0.82rem; font-weight:700;">100%</span>
+        <button type="button" class="btn-seg" id="fontInc" aria-label="Increase text size">A+</button>
+      </div>
+      <button type="button" id="spacingBtn" aria-pressed="false">Comfort Spacing</button>
+      <button type="button" id="listenPageBtn">Listen to Summary</button>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section class="hero" id="top" style="border-top:none;">
+    <div class="container">
+      <h1 id="heroTitle">Every official Indian disability portal, organized in one calm place.</h1>
+      <p id="heroSubtitle">Find UDID cards, pensions, scholarships, grievance redressal, railway passes, jobs, and state welfare offices from home—with voice search, read-aloud support, Marathi &amp; Hindi languages, and offline photo and PDF tools.</p>
+      <div class="hero-actions">
+        <a href="#portals" class="btn btn-primary" id="heroCta1">Browse Official Portals</a>
+        <a href="#quiz" class="btn" id="heroCta2">Take 1-Minute Quiz</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="portals">
+    <div class="container">
+      <h2 id="hubTitle">Central &amp; State Portal Hub</h2>
+      <p class="lead" id="hubDesc">Official government portals with direct helpline numbers, emails, document checklists, Copy &amp; Print Helper Sheet, and WhatsApp sharing.</p>
+
+      <div class="search-box">
+        <label for="searchInput" style="display:block; font-weight:600; margin-bottom:8px;" id="searchLbl">Search schemes and portals</label>
+        <div class="search-row">
+          <input type="search" id="searchInput" placeholder="Search UDID, railways, CCPD, jobs, scholarship, Maharashtra…" />
+          <button type="button" class="btn-primary" id="voiceBtn">Speak to Search</button>
+          <button type="button" id="clearSearchBtn">Clear</button>
+        </div>
+        <p id="voiceMsg" role="status" style="margin:8px 0 0; font-size:0.9rem; color:var(--danger-ink);"></p>
+        <div class="quick-row" id="quickTopics"></div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="tabs" role="tablist" id="catTabs"></div>
+        <div class="filter-subrow">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label for="disabilitySelect" style="font-weight:600; font-size:0.92rem;" id="disabilityLbl">Disability type:</label>
+            <select id="disabilitySelect"></select>
+          </div>
+          <div id="stateSelectWrap" style="display:none; flex-wrap:wrap; align-items:center; gap:10px;">
+            <label for="stateSelect" style="font-weight:600; font-size:0.92rem;" id="stateLbl">State:</label>
+            <select id="stateSelect"></select>
+            <button type="button" id="changeStateBtn" style="display:none;">Change State</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="statePickerBox" class="card" style="display:none; margin-bottom:24px;"></div>
+      <div class="grid" id="portalGrid"></div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="container">
+      <h2 id="quizTitle">Simple Eligibility Quiz</h2>
+      <p class="lead" id="quizDesc">Answer 4 quick questions with large buttons to find the exact portals for you.</p>
+      <div class="quiz-box" id="quizContainer"></div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="container">
+      <h2 id="toolsTitle">Offline Document Preparation Tools</h2>
+      <p class="lead" id="toolsDesc">Everything runs locally inside Google Chrome. Your files never leave your device.</p>
+
+      <div class="tools-grid">
+        <div class="tool-box">
+          <h3 id="photoTitle">Passport Photo Resizer (20 KB – 50 KB)</h3>
+          <p style="color:var(--ink-muted);" id="photoDesc">Upload a JPG or PNG photo and automatically resize it inside the exact government KB limit.</p>
+          <label class="btn btn-primary" style="width:100%; margin:10px 0;">
+            <span id="photoUploadLbl">Choose Photo (JPG / PNG)</span>
+            <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+          </label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+            <div>
+              <label for="photoPreset" style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Dimensions</label>
+              <select id="photoPreset" style="width:100%;">
+                <option value="275x354">Passport (275 × 354 px)</option>
+                <option value="300x300">Square UDID (300 × 300 px)</option>
+                <option value="300x100">Signature (300 × 100 px)</option>
+              </select>
+            </div>
+            <div>
+              <label for="photoRange" style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Target KB</label>
+              <select id="photoRange" style="width:100%;">
+                <option value="20-50">20 KB – 50 KB</option>
+                <option value="10-20">10 KB – 20 KB</option>
+                <option value="50-100">50 KB – 100 KB</option>
+              </select>
+            </div>
+          </div>
+          <div id="photoOutput" style="display:none; margin-top:16px;">
+            <div class="preview-row">
+              <div>
+                <div style="font-size:0.85rem; font-weight:600; margin-bottom:4px;">Original <span id="origKB" class="tabular"></span></div>
+                <div class="preview-frame"><img id="origPreview" alt="Original photo preview" /></div>
+              </div>
+              <div>
+                <div style="font-size:0.85rem; font-weight:600; margin-bottom:4px;">Resized <span id="resKB" class="tabular"></span></div>
+                <div class="preview-frame"><img id="resPreview" alt="Resized passport photo" /></div>
+              </div>
+            </div>
+            <div id="photoStatus" class="status-ok"></div>
+            <a id="photoDownload" class="btn btn-primary" style="width:100%;" download="passport-photo.jpg">Download Resized JPG</a>
+          </div>
+        </div>
+
+        <div class="tool-box">
+          <h3 id="pdfTitle">PDF Size Checker, Scanned Compressor &amp; Photo-to-PDF</h3>
+          <p style="color:var(--ink-muted);" id="pdfDesc">Verify whether your PDF fits Indian government portal upload limits, shrink scanned image PDFs offline, or combine photos into one small PDF.</p>
+          <div style="margin-bottom:10px;">
+            <label for="pdfTarget" style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">Target PDF Limit</label>
+            <select id="pdfTarget" style="width:100%;">
+              <option value="100">100 KB (UDID / Certificate)</option>
+              <option value="200" selected>200 KB (Scholarship / NSP)</option>
+              <option value="500">500 KB (Aaple Sarkar / State)</option>
+              <option value="1024">1 MB (Standard Limit)</option>
+            </select>
+          </div>
+          <label class="btn btn-primary" style="width:100%; margin-bottom:12px;">
+            <span>Check or Compress PDF</span>
+            <input type="file" id="pdfFile" accept="application/pdf,.pdf" class="sr-only" />
+          </label>
+          <div id="pdfResult"></div>
+          <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
+            <h4 style="margin:0 0 6px;">Combine Photos into a Small PDF</h4>
+            <p style="font-size:0.9rem; color:var(--ink-muted); margin:0 0 10px;">Select 1–5 photos of Aadhaar, certificates, or reports to create one upload-ready PDF.</p>
+            <label class="btn" style="width:100%;">
+              <span>Select Document Photos</span>
+              <input type="file" id="pdfImgs" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" />
+            </label>
+            <div id="pdfBuildResult"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p style="margin:0 0 6px;"><strong>Chaitanya</strong> — Self-contained offline edition for Google Chrome. Always verify deadlines on the official .gov.in / .nic.in portals.</p>
+    <p style="margin:0; font-size:0.85rem;" class="tabular">DEPwD WhatsApp Bot: 9646622622 &nbsp;·&nbsp; KIRAN Mental Health &amp; Rehab Helpline: 1800-599-0019 &nbsp;·&nbsp; Rail Madad: 139</p>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="checklistModal" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px;">
+      <div>
+        <div id="modalDomain" style="font-size:0.88rem; color:var(--ink-muted);"></div>
+        <h2 id="modalTitle" style="margin:4px 0 0; font-size:1.5rem;"></h2>
+      </div>
+      <button type="button" id="modalCloseBtn" aria-label="Close">✕</button>
+    </div>
+    <p id="modalProgress" class="tabular" style="font-weight:700; margin:8px 0 12px;"></p>
+    <div id="modalDocs"></div>
+    <div id="modalContacts" class="card-contacts" style="margin-top:10px;"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+      <a id="modalCall" class="btn">Call</a>
+      <a id="modalWhatsapp" class="btn" target="_blank" rel="noopener noreferrer">WhatsApp Share</a>
+      <button type="button" id="modalCopy">Copy Details</button>
+      <button type="button" id="modalPrint">Print Helper Sheet</button>
+    </div>
+    <div style="margin-top:12px;">
+      <a id="modalProceed" class="btn btn-primary" style="width:100%;" target="_blank" rel="noopener noreferrer">Continue to Official Website</a>
+    </div>
+  </div>
+</div>
+
+<div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // [code, isUT, en, mr, hi, domain, url, helpline, tel, email, descEn]
+  const STATE_SEEDS = [
+    ['AP',0,'Andhra Pradesh','आंध्र प्रदेश','आंध्र प्रदेश','sadarem.ap.gov.in','https://sadarem.ap.gov.in','0866-2975602','+918662975602','dwdascap@gmail.com','SADAREM disability assessment and NTR Bharosa monthly pensions.'],
+    ['AR',0,'Arunachal Pradesh','अरुणाचल प्रदेश','अरुणाचल प्रदेश','eservice.arunachal.gov.in','https://eservice.arunachal.gov.in','011-44739626','+911144739626','','State social welfare certificates and disability pensions.'],
+    ['AS',0,'Assam','आसाम','असम','scpwd.assam.gov.in','https://scpwd.assam.gov.in','0361-2999858','+913612999858','commdisabilityassam@gmail.com','Disability rights, Sewa Setu, and Assam welfare schemes.'],
+    ['BR',0,'Bihar','बिहार','बिहार','sspmis.bihar.gov.in','https://www.sspmis.bihar.gov.in','0612-2215041','+916122215041','scdisablity-bih@gov.in','SSPMIS Bihar disability pension status and applications.'],
+    ['CG',0,'Chhattisgarh','छत्तीसगड','छत्तीसगढ़','pension.cg.gov.in','https://pension.cg.gov.in','0788-2325470','+917882325470','commpwd.cg@gmail.com','State social security disability pensions and tracking.'],
+    ['GA',0,'Goa','गोवा','गोवा','scpwd.goa.gov.in','https://scpwd.goa.gov.in','011-44739626','+911144739626','','Goa disability rights and DSSS financial assistance.'],
+    ['GJ',0,'Gujarat','गुजरात','गुजरात','sje.gujarat.gov.in','https://sje.gujarat.gov.in','079-23258501','+917923258501','sje@gujarat.gov.in','Sant Surdas pension, free ST bus pass, and scholarships.'],
+    ['HR',0,'Haryana','हरियाणा','हरियाणा','socialjusticehry.gov.in','https://socialjusticehry.gov.in','0172-2929467','+911722929467','scpd.sje-hry@nic.in','Haryana disability pension and Antyodaya-SARAL schemes.'],
+    ['HP',0,'Himachal Pradesh','हिमाचल प्रदेश','हिमाचल प्रदेश','esomsa.hp.gov.in','https://esomsa.hp.gov.in','011-44739626','+911144739626','','Disability Relief Allowance and e-Kalyan pensions.'],
+    ['JH',0,'Jharkhand','झारखंड','झारखंड','jharsewa.jharkhand.gov.in','https://jharsewa.jharkhand.gov.in','011-44739626','+911144739626','','Nishakt Swavlamban pension and state certificates.'],
+    ['KA',0,'Karnataka','कर्नाटक','कर्नाटक','dwdsc.karnataka.gov.in','https://dwdsc.karnataka.gov.in','080-22860907','+918022860907','dir-dwdsc-ka@nic.in','Monthly allowance, scholarships, and assistive devices.'],
+    ['KL',0,'Kerala','केरळ','केरल','sjd.kerala.gov.in','https://sjd.kerala.gov.in','0471-2306040','+914712306040','swdkerala@gmail.com','Vidyakiranam education aid and Niramaya support.'],
+    ['MP',0,'Madhya Pradesh','मध्य प्रदेश','मध्य प्रदेश','samagra.gov.in','https://samagra.gov.in','0755-2773008','+917552773008','comm-pwds@mp.gov.in','Samagra ID, Divyang pension, and welfare benefits.'],
+    ['MH',0,'Maharashtra','महाराष्ट्र','महाराष्ट्र','depwd.maharashtra.gov.in','https://sarthak.maharashtra.gov.in','1800-120-8040','18001208040','','Sanjay Gandhi Niradhar pension, e-vehicle aid, 24×7 helpline.'],
+    ['MN',0,'Manipur','मणिपूर','मणिपुर','socialwelfare.mn.gov.in','https://socialwelfare.mn.gov.in','011-44739626','+911144739626','','CMST disability support and social welfare pensions.'],
+    ['ML',0,'Meghalaya','मेघालय','मेघालय','megscpwd.gov.in','https://megscpwd.gov.in','011-44739626','+911144739626','','Disability rights, UDID support, and scholarships.'],
+    ['MZ',0,'Mizoram','मिझोराम','मिजोरम','pwds.mizoram.gov.in','https://pwds.mizoram.gov.in','011-44739626','+911144739626','','State disability rights, circulars, and pensions.'],
+    ['NL',0,'Nagaland','नागालँड','नागालैंड','scpd.nagaland.gov.in','https://scpd.nagaland.gov.in','011-44739626','+911144739626','','Nagaland disability rights and grievance portal.'],
+    ['OD',0,'Odisha','ओडिशा','ओडिशा','ssepd.gov.in','https://ssepd.gov.in','1800-345-6737','18003456737','scpdodisha@nic.in','Madhu Babu Pension Yojana and Banishree scholarships.'],
+    ['PB',0,'Punjab','पंजाब','पंजाब','sswcd.punjab.gov.in','https://sswcd.punjab.gov.in','0172-2740190','+911722740190','dsswcd@punjab.gov.in','Monthly financial assistance and free bus pass.'],
+    ['RJ',0,'Rajasthan','राजस्थान','राजस्थान','rajssp.raj.nic.in','https://rajssp.raj.nic.in','0141-2222937','+911412222937','Commissioner.SAP@rajasthan.gov.in','Vishesh Yogyajan Samman Pension and payment status.'],
+    ['SK',0,'Sikkim','सिक्कीम','सिक्किम','socialwelfare.sikkim.gov.in','https://socialwelfare.sikkim.gov.in','011-44739626','+911144739626','','Sikkim disability pensions and assistive equipment.'],
+    ['TN',0,'Tamil Nadu','तामिळनाडू','तमिलनाडु','scd.tn.gov.in','https://scd.tn.gov.in','1800-425-0111','18004250111','scd.tn@nic.in','Monthly allowance, scooters, free bus passes, video helpline.'],
+    ['TS',0,'Telangana','तेलंगणा','तेलंगाना','scpwd.telangana.gov.in','https://scpwd.telangana.gov.in','155326','155326','','Aasara/Cheyutha pension, SADAREM, and disability rights.'],
+    ['TR',0,'Tripura','त्रिपुरा','त्रिपुरा','socialwelfare.tripura.gov.in','https://socialwelfare.tripura.gov.in','011-44739626','+911144739626','','Tripura social pensions and disability allowance.'],
+    ['UP',0,'Uttar Pradesh','उत्तर प्रदेश','उत्तर प्रदेश','divyangjanup.upsdc.gov.in','https://divyangjanup.upsdc.gov.in','1076','1076','','UP monthly pension, marriage grant, and 1076 help.'],
+    ['UK',0,'Uttarakhand','उत्तराखंड','उत्तराखंड','ssp.uk.gov.in','https://ssp.uk.gov.in','011-44739626','+911144739626','','Uttarakhand disability pension and tracking.'],
+    ['WB',0,'West Bengal','पश्चिम बंगाल','पश्चिम बंगाल','wbcdwdsw.gov.in','https://wbcdwdsw.gov.in','033-23341563','+913323341563','secy.wcdsw@gmail.com','Manabik monthly pension and rehabilitation schemes.'],
+    ['AN',1,'Andaman & Nicobar Islands','अंदमान व निकोबार','अंडमान व निकोबार','andssw1.and.nic.in','http://andssw1.and.nic.in/socialwelfare/','011-44739626','+911144739626','','UT disability pensions and e-Seva services.'],
+    ['CH',1,'Chandigarh','चंदीगड','चंडीगढ़','chdsw.gov.in','http://chdsw.gov.in','011-44739626','+911144739626','','Chandigarh disability pension and e-Sampark aid.'],
+    ['DN',1,'Dadra & Nagar Haveli and Daman & Diu','दादरा व नगर हवेली','दादरा व नगर हवेली','dnhdd.gov.in','https://dnhdd.gov.in','011-44739626','+911144739626','','UT social welfare disability schemes and certificates.'],
+    ['DL',1,'Delhi (NCT)','दिल्ली','दिल्ली','socialwelfare.delhi.gov.in','https://socialwelfare.delhi.gov.in','9289550124','+919289550124','dsw@nic.in','Delhi monthly financial assistance pension scheme.'],
+    ['JK',1,'Jammu & Kashmir','जम्मू व काश्मीर','जम्मू और कश्मीर','socialwelfare.jk.gov.in','https://socialwelfare.jk.gov.in','011-44739626','+911144739626','','ISSS disability pension and rehabilitation support.'],
+    ['LA',1,'Ladakh','लडाख','लद्दाख','leh.nic.in','https://leh.nic.in','011-44739626','+911144739626','','District social welfare pensions and aids in Ladakh.'],
+    ['LD',1,'Lakshadweep','लक्षद्वीप','लक्षद्वीप','lakshadweep.gov.in','https://lakshadweep.gov.in','011-44739626','+911144739626','','Island social welfare pensions and education aid.'],
+    ['PY',1,'Puducherry','पुडुचेरी','पुडुचेरी','socwelfare.py.gov.in','https://socwelfare.py.gov.in','011-44739626','+911144739626','','Differently Abled Welfare Board pension and grants.'],
+  ];
+
+  const STATES = STATE_SEEDS.map(s => ({ code: s[0], isUT: Boolean(s[1]), name: { en: s[2], mr: s[3], hi: s[4] } }));
+
+  const PORTALS = [
+    {
+      id: 'udid', scope: 'central', category: 'id', domain: 'swavlambancard.gov.in',
+      url: 'https://www.swavlambancard.gov.in', helpline: '011-24365019', tel: '+911124365019',
+      email: 'disability-udid@gov.in', verified: 'Dec 2026', dtypes: ['all'],
+      name: { en: 'UDID Card (Swavlamban)', mr: 'UDID कार्ड (स्वावलंबन)', hi: 'UDID कार्ड (स्वावलंबन)' },
+      dept: { en: 'Ministry of Social Justice & Empowerment', mr: 'सामाजिक न्याय व अधिकारिता मंत्रालय', hi: 'सामाजिक न्याय और अधिकारिता मंत्रालय' },
+      desc: { en: 'Apply online for the single Unique Disability ID card, renew your card, check status, or download digital e-UDID.', mr: 'एकमेव युनिक डिसेबिलिटी आयडी कार्डसाठी अर्ज करा, नूतनीकरण करा किंवा डाउनलोड करा.', hi: 'यूनिक डिसेबिलिटी आईडी (UDID) कार्ड के लिए आवेदन करें, नवीनीकरण करें या डाउनलोड करें।' },
+      kw: 'udid card swavlamban certificate renewal id',
+      docs: {
+        en: ['Passport photo (20 KB – 50 KB JPG)', 'Scanned signature (10 KB – 30 KB)', 'Aadhaar Card / address proof (under 100 KB)', 'Old Disability Certificate (if any)', 'Active mobile number for OTP'],
+        mr: ['पासपोर्ट फोटो (20 KB – 50 KB JPG)', 'स्कॅन सही (10 KB – 30 KB)', 'आधार कार्ड / पत्ता पुरावा', 'जुने अपंगत्व प्रमाणपत्र (असल्यास)', 'चालू मोबाईल नंबर'],
+        hi: ['पासपोर्ट फोटो (20 KB – 50 KB JPG)', 'स्कैन हस्ताक्षर (10 KB – 30 KB)', 'आधार कार्ड / पता प्रमाण', 'पुराना प्रमाणपत्र (यदि हो)', 'चालू मोबाइल नंबर'],
+      }
+    },
+    {
+      id: 'depwd', scope: 'central', category: 'rehab', domain: 'depwd.gov.in',
+      url: 'https://www.depwd.gov.in', helpline: '011-44739626', tel: '+911144739626',
+      waBot: '9646622622', verified: 'Dec 2026', dtypes: ['all'],
+      name: { en: 'DEPwD Central Portal', mr: 'DEPwD केंद्रीय पोर्टल', hi: 'DEPwD केंद्रीय पोर्टल' },
+      dept: { en: 'Dept. of Empowerment of Persons with Disabilities', mr: 'दिव्यांगजन सशक्तीकरण विभाग', hi: 'दिव्यांगजन सशक्तिकरण विभाग' },
+      desc: { en: 'Official hub for RPwD Act rights, ADIP free wheelchairs and hearing aids, scholarships, and national disability schemes.', mr: 'RPwD हक्क, ADIP मोफत व्हीलचेअर व श्रवणयंत्रे आणि केंद्रीय योजनांचे अधिकृत पोर्टल.', hi: 'RPwD अधिकार, ADIP निःशुल्क व्हीलचेयर व श्रवण यंत्र और केंद्रीय योजनाओं का पोर्टल।' },
+      kw: 'depwd wheelchair hearing aid adip rights voicebot',
+      docs: {
+        en: ['UDID Card / Disability Certificate (40%+)', 'Aadhaar Card', 'Income Certificate', 'Passport photo (20–50 KB)', 'Doctor recommendation (for ADIP aids)'],
+        mr: ['UDID कार्ड / प्रमाणपत्र (40%+)', 'आधार कार्ड', 'उत्पन्नाचा दाखला', 'पासपोर्ट फोटो (20–50 KB)', 'डॉक्टरांची शिफारस'],
+        hi: ['UDID कार्ड / प्रमाणपत्र (40%+)', 'आधार कार्ड', 'आय प्रमाणपत्र', 'पासपोर्ट फोटो (20–50 KB)', 'चिकित्सक अनुशंसा'],
+      }
+    },
+    {
+      id: 'national-trust', scope: 'central', category: 'financial', domain: 'thenationaltrust.in',
+      url: 'https://www.thenationaltrust.in', helpline: '011-20897959', tel: '+911120897959',
+      email: 'contactus@thenationaltrust.in', verified: 'Dec 2026', dtypes: ['intellectual','autism','multiple'],
+      name: { en: 'The National Trust Schemes', mr: 'नॅशनल ट्रस्ट योजना', hi: 'द नेशनल ट्रस्ट योजनाएं' },
+      dept: { en: 'Autism, Cerebral Palsy, ID & Multiple Disabilities', mr: 'ऑटिझम, सेरेब्रल पाल्सी व बहुविकलांगता संस्था', hi: 'ऑटिज्म, सेरेब्रल पाल्सी व बहु-दिव्यांगता संस्थान' },
+      desc: { en: 'Niramaya health insurance up to ₹1 lakh, legal guardianship, and Gharaunda residential care support.', mr: 'निरामया ₹1 लाख आरोग्य विमा, कायदेशीर पालकत्व आणि घरौंदा निवास योजना.', hi: 'निरामया ₹1 लाख स्वास्थ्य बीमा, कानूनी अभिभावकत्व और घरौंदा योजनाएं।' },
+      kw: 'national trust niramaya health insurance autism cerebral palsy',
+      docs: {
+        en: ['Disability Certificate / UDID', 'Aadhaar Card', 'DOB & Address proof', 'BPL / Income Certificate', 'Guardian ID & bank passbook'],
+        mr: ['अपंगत्व प्रमाणपत्र / UDID', 'आधार कार्ड', 'जन्मतारीख व पत्ता पुरावा', 'BPL / उत्पन्नाचा दाखला', 'पालक ओळखपत्र व बँक पासबुक'],
+        hi: ['दिव्यांगता प्रमाणपत्र / UDID', 'आधार कार्ड', 'जन्मतिथि व पता प्रमाण', 'BPL / आय प्रमाणपत्र', 'अभिभावक पहचान व बैंक पासबुक'],
+      }
+    },
+    {
+      id: 'niepid', scope: 'central', category: 'rehab', domain: 'niepid.nic.in',
+      url: 'https://niepid.nic.in', helpline: '1800-572-6422', tel: '18005726422',
+      verified: 'Dec 2026', dtypes: ['intellectual','autism','multiple'],
+      name: { en: 'NIEPID — National Institute', mr: 'NIEPID — राष्ट्रीय संस्था', hi: 'NIEPID — राष्ट्रीय संस्थान' },
+      dept: { en: 'National Institute for Intellectual Disabilities', mr: 'राष्ट्रीय बौद्धिक दिव्यांगजन संस्था', hi: 'राष्ट्रीय बौद्धिक दिव्यांगजन संस्थान' },
+      desc: { en: 'Clinical assessments, early intervention therapies, special education guidance, and toll-free rehabilitation support.', mr: 'वैद्यकीय तपासणी, थेरपी, विशेष शिक्षण मार्गदर्शन आणि टोल-फ्री पुनर्वसन मदत.', hi: 'क्लीनिकल जांच, थेरेपी, विशेष शिक्षा मार्गदर्शन और टोल-फ्री पुनर्वास सहायता।' },
+      kw: 'niepid therapy rehab assessment intellectual',
+      docs: {
+        en: ['Previous medical/school reports', 'Aadhaar Card', 'UDID (optional for first visit)', 'Passport photo (20–50 KB)'],
+        mr: ['मागील वैद्यकीय अहवाल', 'आधार कार्ड', 'UDID (ऐच्छिक)', 'पासपोर्ट फोटो'],
+        hi: ['पिछली मेडिकल रिपोर्ट', 'आधार कार्ड', 'UDID (वैकल्पिक)', 'पासपोर्ट फोटो'],
+      }
+    },
+    {
+      id: 'nsp', scope: 'central', category: 'education', domain: 'scholarships.gov.in',
+      url: 'https://scholarships.gov.in', helpline: '0120-6619540', tel: '+911206619540',
+      verified: 'Dec 2026', dtypes: ['all'],
+      name: { en: 'National Scholarship Portal', mr: 'राष्ट्रीय शिष्यवृत्ती पोर्टल (NSP)', hi: 'राष्ट्रीय छात्रवृत्ति पोर्टल (NSP)' },
+      dept: { en: 'Govt. of India Divyangjan Scholarships', mr: 'भारत सरकार दिव्यांग शिष्यवृत्ती', hi: 'भारत सरकार दिव्यांग छात्रवृत्ति' },
+      desc: { en: 'Pre-Matric, Post-Matric, and Top Class Education scholarships for students with disabilities.', mr: 'प्री-मॅट्रिक, पोस्ट-मॅट्रिक आणि उच्च शिक्षण शिष्यवृत्ती योजना.', hi: 'प्री-मैट्रिक, पोस्ट-मैट्रिक और उच्च शिक्षा छात्रवृत्ति योजनाएं।' },
+      kw: 'scholarship student school college nsp education',
+      docs: {
+        en: ['OTR / Aadhaar Card', 'UDID / Disability Certificate (40%+)', 'Bonafide & fee receipt (under 200 KB)', 'Last mark sheet', 'Income Certificate & bank passbook'],
+        mr: ['OTR / आधार कार्ड', 'UDID प्रमाणपत्र', 'बोनाफाईड व फी पावती', 'मागील गुणपत्रक', 'उत्पन्नाचा दाखला व पासबुक'],
+        hi: ['OTR / आधार कार्ड', 'UDID प्रमाणपत्र', 'बोनाफाइड व फीस रसीद', 'पिछली मार्कशीट', 'आय प्रमाणपत्र व पासबुक'],
+      }
+    },
+    {
+      id: 'nhfdc', scope: 'central', category: 'financial', domain: 'nhfdc.nic.in',
+      url: 'https://www.nhfdc.nic.in', helpline: '011-45803730', tel: '+911145803730',
+      verified: 'Dec 2026', dtypes: ['all'],
+      name: { en: 'NHFDC Concessional Loans', mr: 'NHFDC सवलतीचे कर्ज पोर्टल', hi: 'NHFDC रियायती ऋण पोर्टल' },
+      dept: { en: 'National Divyangjan Finance & Dev. Corp.', mr: 'राष्ट्रीय दिव्यांगजन वित्त व विकास महामंडळ', hi: 'राष्ट्रीय दिव्यांगजन वित्त एवं विकास निगम' },
+      desc: { en: 'Low-interest loans for small businesses, higher studies, and adapted vehicles.', mr: 'लहान व्यवसाय, उच्च शिक्षण आणि अनुकूल वाहनांसाठी कमी व्याजदराचे कर्ज.', hi: 'छोटे व्यवसाय, उच्च शिक्षा और अनुकूल वाहनों के लिए कम ब्याज दर पर ऋण।' },
+      kw: 'loan business vehicle finance nhfdc',
+      docs: {
+        en: ['UDID / Disability Certificate', 'Aadhaar & PAN Card', 'Passport photo (20–50 KB)', 'Business / fee / vehicle quotation', 'Bank statement & address proof'],
+        mr: ['UDID / अपंगत्व प्रमाणपत्र', 'आधार व पॅन कार्ड', 'पासपोर्ट फोटो', 'व्यवसाय / वाहन कोटेशन', 'बँक स्टेटमेंट'],
+        hi: ['UDID / प्रमाणपत्र', 'आधार व पैन कार्ड', 'पासपोर्ट फोटो', 'व्यवसाय / वाहन कोटेशन', 'बैंक स्टेटमेंट'],
+      }
+    },
+    {
+      id: 'ccpd', scope: 'central', category: 'services', domain: 'ccdisabilities.nic.in',
+      url: 'https://www.ccdisabilities.nic.in', helpline: '011-20892364', tel: '+911120892364',
+      email: 'ccpd@nic.in', verified: 'Dec 2026', dtypes: ['all'],
+      name: { en: 'CCPD — Grievance & Rights Portal', mr: 'CCPD — तक्रार निवारण व हक्क पोर्टल', hi: 'CCPD — शिकायत निवारण व अधिकार पोर्टल' },
+      dept: { en: 'Chief Commissioner for Persons with Disabilities', mr: 'दिव्यांगजन मुख्य आयुक्त कार्यालय', hi: 'दिव्यांगजन मुख्य आयुक्त कार्यालय' },
+      desc: { en: 'File official complaints for discrimination, inaccessible public places, job reservation, or denied rights under RPwD Act.', mr: 'भेदभाव, दुर्गम ठिकाणे, आरक्षण किंवा हक्क नाकारले गेल्यास अधिकृत तक्रार नोंदवा.', hi: 'भेदभाव, दुर्गम स्थानों, आरक्षण या अधिकार न मिलने पर आधिकारिक शिकायत दर्ज करें।' },
+      kw: 'grievance complaint rights ccpd court discrimination rpwd',
+      docs: {
+        en: ['UDID / Disability Certificate copy', 'Aadhaar / ID proof', 'Written complaint with dates & office details', 'Supporting letters or photos (if any)'],
+        mr: ['UDID / प्रमाणपत्र प्रत', 'आधार / ओळखपुरावा', 'तारीख व कार्यालयासह लेखी तक्रार', 'पुरावे किंवा फोटो (असल्यास)'],
+        hi: ['UDID / प्रमाणपत्र प्रति', 'आधार / पहचान प्रमाण', 'तिथि व कार्यालय सहित लिखित शिकायत', 'सहायक पत्र या फोटो (यदि हों)'],
+      }
+    },
+    {
+      id: 'railways', scope: 'central', category: 'services', domain: 'divyangjanid.indianrail.gov.in',
+      url: 'https://divyangjanid.indianrail.gov.in', helpline: '139', tel: '139',
+      verified: 'Dec 2026', dtypes: ['locomotor','visual','hearing','intellectual','multiple'],
+      name: { en: 'Indian Railways Divyangjan Photo ID', mr: 'भारतीय रेल्वे दिव्यांगजन फोटो आयडी', hi: 'भारतीय रेलवे दिव्यांगजन फोटो आईडी' },
+      dept: { en: 'Indian Railways — Travel Concession Card', mr: 'भारतीय रेल्वे — प्रवास सवलत ओळखपत्र', hi: 'भारतीय रेलवे — यात्रा रियायत पहचान पत्र' },
+      desc: { en: 'Apply online for your Railway Divyangjan Photo ID card to book discounted train tickets and escort concessions.', mr: 'रेल्वे तिकिट व मदतनीस सवलतीसाठी ऑनलाइन फोटो ओळखपत्र काढा.', hi: 'ट्रेन टिकट और सहायक रियायत हेतु ऑनलाइन रेलवे दिव्यांग फोटो आईडी बनवाएं।' },
+      kw: 'railway train travel concession ticket pass divyangjan id',
+      docs: {
+        en: ['Railway Concession Certificate signed by Govt. Doctor', 'UDID / Disability Certificate', 'Aadhaar / PAN / Voter ID', 'Passport photo (clear JPG)', 'Birth certificate / age proof'],
+        mr: ['सरकारी डॉक्टरांचे रेल्वे सवलत प्रमाणपत्र', 'UDID / अपंगत्व प्रमाणपत्र', 'आधार / पॅन / मतदार ओळखपत्र', 'पासपोर्ट फोटो', 'जन्मतारीख पुरावा'],
+        hi: ['सरकारी डॉक्टर का रेलवे रियायत प्रमाणपत्र', 'UDID / दिव्यांगता प्रमाणपत्र', 'आधार / पैन / वोटर आईडी', 'पासपोर्ट फोटो', 'जन्मतिथि प्रमाण'],
+      }
+    },
+    {
+      id: 'pmdaksh', scope: 'central', category: 'services', domain: 'pmdaksh.dosje.gov.in',
+      url: 'https://pmdaksh.dosje.gov.in', helpline: '011-44739626', tel: '+911144739626',
+      verified: 'Dec 2026', dtypes: ['all'],
+      name: { en: 'PM-DAKSH — Skill Training & Jobs', mr: 'PM-DAKSH — कौशल्य प्रशिक्षण व रोजगार', hi: 'PM-DAKSH — कौशल प्रशिक्षण व रोजगार' },
+      dept: { en: 'Ministry of Social Justice & Empowerment', mr: 'सामाजिक न्याय व अधिकारिता मंत्रालय', hi: 'सामाजिक न्याय और अधिकारिता मंत्रालय' },
+      desc: { en: 'Free skill development courses, digital training, entrepreneurship programs, and job placement support across India.', mr: 'मोफत कौशल्य विकास अभ्यासक्रम, संगणक प्रशिक्षण आणि रोजगार सहाय्य.', hi: 'निःशुल्क कौशल विकास कोर्स, डिजिटल प्रशिक्षण और रोजगार प्लेसमेंट सहायता।' },
+      kw: 'job jobs skill training employment pmdaksh career work',
+      docs: {
+        en: ['Aadhaar Card & mobile number', 'UDID / Disability Certificate', 'Education mark sheet', 'Passport photo (20–50 KB)', 'Bank passbook copy'],
+        mr: ['आधार कार्ड व मोबाईल नंबर', 'UDID / अपंगत्व प्रमाणपत्र', 'शैक्षणिक गुणपत्रक', 'पासपोर्ट फोटो', 'बँक पासबुक प्रत'],
+        hi: ['आधार कार्ड व मोबाइल नंबर', 'UDID / प्रमाणपत्र', 'शिक्षा मार्कशीट', 'पासपोर्ट फोटो', 'बैंक पासबुक प्रति'],
+      }
+    },
+    {
+      id: 'myscheme', scope: 'central', category: 'services', domain: 'myscheme.gov.in',
+      url: 'https://www.myscheme.gov.in', helpline: '011-24303714', tel: '+911124303714',
+      email: 'support-myscheme@digitalindia.gov.in', verified: 'Dec 2026', dtypes: ['all'],
+      name: { en: 'myScheme — National Scheme Finder', mr: 'myScheme — राष्ट्रीय योजना शोधक', hi: 'myScheme — राष्ट्रीय योजना खोजक' },
+      dept: { en: 'Digital India — Government of India', mr: 'डिजिटल इंडिया — भारत सरकार', hi: 'डिजिटल इंडिया — भारत सरकार' },
+      desc: { en: 'Filter hundreds of central and state welfare schemes by your age, state, income, and disability type.', mr: 'वय, राज्य, उत्पन्न व अपंगत्व प्रकारानुसार शेकडो सरकारी योजना शोधा.', hi: 'आयु, राज्य, आय और दिव्यांगता के प्रकार से सैकड़ों सरकारी योजनाएं खोजें।' },
+      kw: 'myscheme scheme finder search all schemes eligibility',
+      docs: {
+        en: ['Aadhaar & residence details', 'UDID / Disability Certificate', 'Annual family income details', 'Category certificate (if any)'],
+        mr: ['आधार व रहिवासी तपशील', 'UDID / अपंगत्व प्रमाणपत्र', 'वार्षिक उत्पन्न माहिती', 'जात प्रमाणपत्र (असल्यास)'],
+        hi: ['आधार व निवास विवरण', 'UDID / प्रमाणपत्र', 'वार्षिक आय विवरण', 'जाति प्रमाणपत्र (यदि हो)'],
+      }
+    },
+    ...STATE_SEEDS.map(s => ({
+      id: 'state-' + s[0].toLowerCase(),
+      scope: 'state',
+      stateCode: s[0],
+      category: 'financial',
+      domain: s[5],
+      url: s[6],
+      helpline: s[7],
+      tel: s[8],
+      email: s[9] || '',
+      verified: 'Dec 2026',
+      dtypes: ['all'],
+      name: { en: s[2] + ' Welfare Portal', mr: s[3] + ' दिव्यांग पोर्टल', hi: s[4] + ' दिव्यांग पोर्टल' },
+      dept: { en: 'Official State / UT Social Welfare Portal', mr: 'अधिकृत राज्य समाज कल्याण पोर्टल', hi: 'आधिकारिक राज्य समाज कल्याण पोर्टल' },
+      desc: { en: s[10], mr: s[3] + ' राज्यातील दिव्यांग पेन्शन, दाखले व कल्याण योजना.', hi: s[4] + ' राज्य में दिव्यांग पेंशन, प्रमाणपत्र और कल्याण योजनाएं।' },
+      kw: (s[2] + ' ' + s[3] + ' ' + s[4] + ' ' + s[0] + ' ' + s[5] + ' state pension').toLowerCase(),
+      docs: {
+        en: [s[2] + ' Residence Proof', 'UDID Card / Disability Certificate (40%+)', 'Aadhaar & Passport Photo (20–50 KB)', 'Income Certificate (under 500 KB)', 'Bank Passbook front page'],
+        mr: [s[3] + ' रहिवासी पुरावा', 'UDID कार्ड / अपंगत्व प्रमाणपत्र', 'आधार कार्ड व पासपोर्ट फोटो', 'उत्पन्नाचा दाखला', 'बँक पासबुक प्रत'],
+        hi: [s[4] + ' निवास प्रमाण', 'UDID कार्ड / दिव्यांगता प्रमाणपत्र', 'आधार व पासपोर्ट फोटो', 'आय प्रमाणपत्र', 'बैंक पासबुक प्रति'],
+      }
+    })),
+    {
+      id: 'mh-aaple', scope: 'state', stateCode: 'MH', category: 'id', domain: 'aaplesarkar.mahaonline.gov.in',
+      url: 'https://aaplesarkar.mahaonline.gov.in', helpline: '1800-120-8040', tel: '18001208040',
+      verified: 'Dec 2026', dtypes: ['all'],
+      name: { en: 'Aaple Sarkar Services', mr: 'आपले सरकार सेवा पोर्टल', hi: 'आपले सरकार सेवा पोर्टल' },
+      dept: { en: 'Government of Maharashtra', mr: 'महाराष्ट्र शासन', hi: 'महाराष्ट्र शासन' },
+      desc: { en: 'Apply online for Income, Domicile, and Senior Citizen certificates required for pension schemes.', mr: 'उत्पन्न, डोमिसाईल आणि ज्येष्ठ नागरिक दाखले ऑनलाइन काढा.', hi: 'आय, निवास और वरिष्ठ नागरिक प्रमाणपत्र ऑनलाइन बनवाएं।' },
+      kw: 'aaple sarkar maharashtra income domicile certificate',
+      docs: {
+        en: ['Aadhaar Card PDF (under 500 KB)', 'Passport photo (20–50 KB)', 'Ration Card / electricity bill', 'Signed self-declaration'],
+        mr: ['आधार कार्ड PDF', 'पासपोर्ट फोटो', 'रेशन कार्ड / वीज बिल', 'स्वयंघोषणापत्र'],
+        hi: ['आधार कार्ड PDF', 'पासपोर्ट फोटो', 'राशन कार्ड / बिजली बिल', 'स्व-घोषणा पत्र'],
+      }
+    }
+  ];
+
+  const UI = {
+    en: {
+      brand: 'Chaitanya', navPortals: 'Portals', navQuiz: 'Eligibility Quiz', navTools: 'Document Tools', headerCta: 'Find a Scheme',
+      heroTitle: 'Every official Indian disability portal, organized in one calm place.',
+      heroSubtitle: 'Find UDID cards, pensions, scholarships, grievance redressal, railway passes, jobs, and state welfare offices from home—with voice search, read-aloud support, Marathi & Hindi languages, and offline photo and PDF tools.',
+      heroCta1: 'Browse Official Portals', heroCta2: 'Take 1-Minute Quiz',
+      hubTitle: 'Central & State Portal Hub', hubDesc: 'Official government portals with direct helpline numbers, emails, document checklists, Copy & Print Helper Sheet, and WhatsApp sharing.',
+      searchLbl: 'Search schemes and portals', voiceBtn: 'Speak to Search', listening: 'Listening…', clear: 'Clear',
+      stateLbl: 'State:', disabilityLbl: 'Disability type:', spacing: 'Comfort Spacing', spacingOn: 'Wide Spacing On',
+      readAloud: 'Read Aloud', stop: 'Stop', openBtn: 'Open Portal & Checklist', call: 'Call', wa: 'WhatsApp',
+      copy: 'Copy Details', copied: 'Copied!', print: 'Print Helper Sheet', verified: 'Last verified',
+      listenPage: 'Listen to Summary', stopReading: 'Stop Reading', light: 'Light', dark: 'Dark', contrast: 'High Contrast',
+      cats: { all: 'All', id: 'ID & Certs', financial: 'Pension & Aid', education: 'Scholarships', services: 'Grievance, Travel & Jobs', rehab: 'Aids & Rehab', state: 'State' },
+      dtypes: { all: 'All Disability Types', locomotor: 'Locomotor / Physical', visual: 'Visual Impairment', hearing: 'Hearing & Speech', intellectual: 'Intellectual / Learning', autism: 'Autism / Cerebral Palsy', multiple: 'Multiple / Chronic' },
+      quizTitle: 'Simple Eligibility Quiz', quizDesc: 'Answer 4 quick questions with large buttons to find the exact portals for you.',
+      step: 'Step', seeResults: 'See Recommended Portals', recTitle: 'Recommended Portals for You', openShort: 'Checklist & Open', startOver: 'Start Over',
+      selectState: 'Select State / UT…', statesGrp: 'States (28)', utsGrp: 'Union Territories (8)',
+      toolsTitle: 'Offline Document Preparation Tools', toolsDesc: 'Everything runs locally inside Google Chrome. Your files never leave your device.',
+      printHeading: 'Chaitanya — Helper / Cybercafé Summary Sheet', printSub: 'Take this printed sheet to a cybercafé, CSC centre, or family helper to apply safely.',
+      printChecklist: 'Documents to Keep Ready (tick as you pack them)', printFooter: 'Always verify scheme deadlines on the official .gov.in / .nic.in website.',
+      waBot: 'WhatsApp Bot', email: 'Email', linkLbl: 'Official Portal', helpLbl: 'Helpline'
+    },
+    mr: {
+      brand: 'चैतन्य', navPortals: 'पोर्टल्स', navQuiz: 'पात्रता प्रश्नमंजुषा', navTools: 'कागदपत्र साधने', headerCta: 'योजना शोधा',
+      heroTitle: 'भारतातील सर्व अधिकृत दिव्यांग कल्याण पोर्टल्स एकाच सोप्या ठिकाणी.',
+      heroSubtitle: 'UDID कार्ड, पेन्शन, शिष्यवृत्ती, तक्रार निवारण, रेल्वे पास, नोकरी व राज्य सेवा घरबसल्या शोधा—व्हॉइस सर्च, मराठी-हिंदी भाषा व ऑफलाइन साधनांसह.',
+      heroCta1: 'अधिकृत पोर्टल्स पहा', heroCta2: 'प्रश्नमंजुषा घ्या',
+      hubTitle: 'केंद्रीय व राज्य पोर्टल केंद्र', hubDesc: 'हेल्पलाइन क्रमांक, ईमेल, कागदपत्र यादी, कॉपी/प्रिंट मदतनीस प्रत आणि WhatsApp शेअर सुविधेसह अधिकृत सरकारी लिंक्स.',
+      searchLbl: 'योजना आणि पोर्टल्स शोधा', voiceBtn: 'बोलून शोधा', listening: 'ऐकत आहोत…', clear: 'पुसा',
+      stateLbl: 'राज्य:', disabilityLbl: 'अपंगत्व प्रकार:', spacing: 'सुलभ अंतर', spacingOn: 'जास्त अंतर सुरू',
+      readAloud: 'वाचून ऐका', stop: 'थांबवा', openBtn: 'पोर्टल व यादी उघडा', call: 'कॉल', wa: 'WhatsApp',
+      copy: 'माहिती कॉपी करा', copied: 'कॉपी झाले!', print: 'मदतनीस प्रत प्रिंट करा', verified: 'शेवटची पडताळणी',
+      listenPage: 'सारांश ऐका', stopReading: 'वाचणे थांबवा', light: 'प्रकाशित', dark: 'डार्क', contrast: 'उच्च कॉन्ट्रास्ट',
+      cats: { all: 'सर्व', id: 'ओळखपत्र', financial: 'पेन्शन व मदत', education: 'शिष्यवृत्ती', services: 'तक्रार, प्रवास व नोकरी', rehab: 'साधने व पुनर्वसन', state: 'राज्य' },
+      dtypes: { all: 'सर्व अपंगत्व प्रकार', locomotor: 'शारीरिक / लोकोमोटर', visual: 'दृष्टीदोष', hearing: 'श्रवण व वाणी', intellectual: 'बौद्धिक / अध्ययन', autism: 'ऑटिझम / सेरेब्रल पाल्सी', multiple: 'बहुविकलांगता' },
+      quizTitle: 'सोपी पात्रता प्रश्नमंजुषा', quizDesc: 'तुमच्यासाठी योग्य पोर्टल्स शोधण्यासाठी 4 सोप्या प्रश्नांची उत्तरे द्या.',
+      step: 'टप्पा', seeResults: 'योग्य पोर्टल्स पहा', recTitle: 'तुमच्यासाठी योग्य पोर्टल्स', openShort: 'यादी व उघडा', startOver: 'पुन्हा सुरू करा',
+      selectState: 'राज्य / केंद्रशासित प्रदेश निवडा…', statesGrp: 'राज्ये (28)', utsGrp: 'केंद्रशासित प्रदेश (8)',
+      toolsTitle: 'ऑफलाइन कागदपत्र साधने', toolsDesc: 'सर्व काम तुमच्या ब्राउझरमध्येच होते.',
+      printHeading: 'चैतन्य — मदतनीस / सायबरकॅफे सारांश पत्रक', printSub: 'मूळ सरकारी पोर्टलवर सुरक्षित अर्ज करण्यासाठी हे पत्रक मदतनीसाकडे घेऊन जा.',
+      printChecklist: 'तयार ठेवायची कागदपत्रे (जमल्यावर खूण करा)', printFooter: 'अंतिम मुदत नेहमी मूळ .gov.in / .nic.in वेबसाइटवर तपासा.',
+      waBot: 'WhatsApp बॉट', email: 'ईमेल', linkLbl: 'अधिकृत पोर्टल', helpLbl: 'हेल्पलाइन'
+    },
+    hi: {
+      brand: 'चैतन्य', navPortals: 'पोर्टल्स', navQuiz: 'पात्रता प्रश्नोत्तरी', navTools: 'दस्तावेज़ टूल', headerCta: 'योजना खोजें',
+      heroTitle: 'भारत के सभी आधिकारिक दिव्यांग कल्याण पोर्टल, एक आसान जगह पर।',
+      heroSubtitle: 'UDID कार्ड, पेंशन, छात्रवृत्ति, शिकायत निवारण, रेलवे पास, नौकरी और राज्य सेवाएं घर से खोजें—वॉइस सर्च, हिंदी-मराठी भाषा और ऑफ़लाइन टूल के साथ।',
+      heroCta1: 'आधिकारिक पोर्टल देखें', heroCta2: 'प्रश्नोत्तरी लें',
+      hubTitle: 'केंद्रीय एवं राज्य पोर्टल केंद्र', hubDesc: 'हेल्पलाइन नंबर, ईमेल, दस्तावेज़ सूची, कॉपी/प्रिंट सहायक पर्ची और WhatsApp शेयर सुविधा के साथ सत्यापित सरकारी लिंक।',
+      searchLbl: 'योजनाएं और पोर्टल खोजें', voiceBtn: 'बोलकर खोजें', listening: 'सुन रहे हैं…', clear: 'साफ़ करें',
+      stateLbl: 'राज्य:', disabilityLbl: 'दिव्यांगता प्रकार:', spacing: 'आरामदायक दूरी', spacingOn: 'बड़ी दूरी चालू',
+      readAloud: 'सुनें', stop: 'रोकें', openBtn: 'पोर्टल व सूची खोलें', call: 'कॉल', wa: 'WhatsApp',
+      copy: 'विवरण कॉपी करें', copied: 'कॉपी हो गया!', print: 'सहायक पर्ची प्रिंट करें', verified: 'अंतिम सत्यापन',
+      listenPage: 'सारांश सुनें', stopReading: 'पढ़ना बंद करें', light: 'लाइट', dark: 'डार्क', contrast: 'उच्च कंट्रास्ट',
+      cats: { all: 'सभी', id: 'पहचान पत्र', financial: 'पेंशन व सहायता', education: 'छात्रवृत्ति', services: 'शिकायत, यात्रा व नौकरी', rehab: 'उपकरण व पुनर्वास', state: 'राज्य' },
+      dtypes: { all: 'सभी दिव्यांगता प्रकार', locomotor: 'शारीरिक / लोकोमोटर', visual: 'दृष्टिबाधित', hearing: 'श्रवण व वाणी', intellectual: 'बौद्धिक / अध्ययन', autism: 'ऑटिज्म / सेरेब्रल पाल्सी', multiple: 'बहु-दिव्यांगता' },
+      quizTitle: 'सरल पात्रता प्रश्नोत्तरी', quizDesc: 'सही पोर्टल खोजने के लिए 4 आसान सवालों के जवाब दें।',
+      step: 'चरण', seeResults: 'अनुशंसित पोर्टल देखें', recTitle: 'आपके लिए अनुशंसित पोर्टल', openShort: 'सूची व खोलें', startOver: 'फिर से शुरू करें',
+      selectState: 'राज्य / केंद्र शासित प्रदेश चुनें…', statesGrp: 'राज्य (28)', utsGrp: 'केंद्र शासित प्रदेश (8)',
+      toolsTitle: 'ऑफ़लाइन दस्तावेज़ उपकरण', toolsDesc: 'आपकी फ़ाइलें कभी किसी सर्वर पर नहीं जातीं।',
+      printHeading: 'चैतन्य — सहायक / साइबरकैफ़े सारांश पत्रक', printSub: 'असली सरकारी पोर्टल पर सुरक्षित आवेदन के लिए यह प्रिंट पर्ची सहायक को दिखाएं।',
+      printChecklist: 'तैयार रखने वाले दस्तावेज़ (रखने पर निशान लगाएं)', printFooter: 'अंतिम तिथि हमेशा आधिकारिक .gov.in / .nic.in वेबसाइट पर जांचें।',
+      waBot: 'WhatsApp बॉट', email: 'ईमेल', linkLbl: 'आधिकारिक पोर्टल', helpLbl: 'हेल्पलाइन'
+    }
+  };
+
+  const QUIZ_I18N = [
+    {
+      key: 'age',
+      q: { en: '1. What is the applicant’s age group?', mr: '1. अर्जदाराचा वयोगट कोणता आहे?', hi: '1. आवेदक का आयु वर्ग क्या है?' },
+      opts: [
+        ['child', { en: 'Below 18 (Child / Student)', mr: '18 वर्षांखालील (मूल / विद्यार्थी)', hi: '18 वर्ष से कम (बच्चा / छात्र)' }],
+        ['youth', { en: '18–35 (College / Working Age)', mr: '18 ते 35 वर्षे (तरुण / कामगार)', hi: '18 से 35 वर्ष (युवा / कार्यशील)' }],
+        ['adult', { en: '36–59 (Adult)', mr: '36 ते 59 वर्षे (प्रौढ)', hi: '36 से 59 वर्ष (वयस्क)' }],
+        ['senior', { en: '60+ (Senior Citizen)', mr: '60 वर्षे किंवा अधिक (ज्येष्ठ नागरिक)', hi: '60 वर्ष या अधिक (वरिष्ठ नागरिक)' }]
+      ]
+    },
+    {
+      key: 'udid',
+      q: { en: '2. Do you already have a UDID Card?', mr: '2. तुमच्याकडे आधीच UDID कार्ड आहे का?', hi: '2. क्या आपके पास पहले से UDID कार्ड है?' },
+      opts: [
+        ['yes', { en: 'Yes, I have a UDID Card', mr: 'होय, माझ्याकडे UDID कार्ड आहे', hi: 'हां, मेरे पास UDID कार्ड है' }],
+        ['no', { en: 'No / Only paper certificate', mr: 'नाही / फक्त कागदी प्रमाणपत्र आहे', hi: 'नहीं / केवल कागजी प्रमाणपत्र है' }],
+        ['unsure', { en: 'Not sure', mr: 'मला खात्री नाही', hi: 'पक्का नहीं पता' }]
+      ]
+    },
+    {
+      key: 'need',
+      q: { en: '3. What help do you need right now?', mr: '3. तुम्हाला सध्या कोणती मदत हवी आहे?', hi: '3. आपको अभी किस प्रकार की सहायता चाहिए?' },
+      opts: [
+        ['id', { en: 'ID Card, Certificate, or Renewal', mr: 'ओळखपत्र, प्रमाणपत्र किंवा नूतनीकरण', hi: 'पहचान पत्र, प्रमाणपत्र या नवीनीकरण' }],
+        ['education', { en: 'School / College Scholarship', mr: 'शाळा / महाविद्यालय शिष्यवृत्ती', hi: 'स्कूल / कॉलेज छात्रवृत्ति' }],
+        ['financial', { en: 'Pension, Insurance, or Loan', mr: 'पेन्शन, विमा किंवा कर्ज', hi: 'पेंशन, बीमा या ऋण' }],
+        ['rehab', { en: 'Wheelchair, Hearing Aid, or Therapy', mr: 'व्हीलचेअर, श्रवणयंत्र किंवा थेरपी', hi: 'व्हीलचेयर, श्रवण यंत्र या थेरेपी' }]
+      ]
+    },
+    {
+      key: 'state',
+      q: { en: '4. Which state do you live in?', mr: '4. तुम्ही कोणत्या राज्यात राहता?', hi: '4. आप किस राज्य में रहते हैं?' },
+      opts: []
+    }
+  ];
+
+  let state = {
+    lang: localStorage.getItem('ch_lang') || 'en',
+    theme: localStorage.getItem('ch_theme') || 'light',
+    fontPct: Number(localStorage.getItem('ch_font') || 100),
+    spacing: localStorage.getItem('ch_spacing') === '1',
+    selectedState: localStorage.getItem('ch_state') || '',
+    cat: 'all',
+    dtype: 'all',
+    query: '',
+    speakingId: null,
+    checked: JSON.parse(localStorage.getItem('ch_checks') || '{}'),
+    quizStep: 0,
+    quizAnswers: {},
+    modalPortalId: null,
+  };
+
+  function save() {
+    localStorage.setItem('ch_lang', state.lang);
+    localStorage.setItem('ch_theme', state.theme);
+    localStorage.setItem('ch_font', String(state.fontPct));
+    localStorage.setItem('ch_spacing', state.spacing ? '1' : '0');
+    localStorage.setItem('ch_state', state.selectedState);
+    localStorage.setItem('ch_checks', JSON.stringify(state.checked));
+  }
+
+  function speak(id, text) {
+    if (!('speechSynthesis' in window)) return;
+    if (state.speakingId === id) {
+      window.speechSynthesis.cancel();
+      state.speakingId = null;
+      renderPortals();
+      updateListenBtn();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const map = { en: 'en-IN', mr: 'mr-IN', hi: 'hi-IN' };
+    u.lang = map[state.lang] || 'en-IN';
+    u.rate = 0.94;
+    state.speakingId = id;
+    u.onend = u.onerror = () => { state.speakingId = null; renderPortals(); updateListenBtn(); };
+    window.speechSynthesis.speak(u);
+    renderPortals();
+    updateListenBtn();
+  }
+
+  function updateListenBtn() {
+    const t = UI[state.lang];
+    document.getElementById('listenPageBtn').textContent = state.speakingId === 'page' ? t.stopReading : t.listenPage;
+  }
+
+  function summaryText(p) {
+    const t = UI[state.lang];
+    const docs = p.docs[state.lang].map((d, i) => (i + 1) + '. ' + d).join('\n');
+    const lines = [p.name[state.lang], p.dept[state.lang], t.linkLbl + ': ' + p.url, t.helpLbl + ': ' + p.helpline];
+    if (p.waBot) lines.push(t.waBot + ': ' + p.waBot);
+    if (p.email) lines.push(t.email + ': ' + p.email);
+    lines.push('', t.printChecklist + ':', docs, '', '— ' + t.brand);
+    return lines.join('\n');
+  }
+
+  function waLink(p) {
+    return 'https://wa.me/?text=' + encodeURIComponent(summaryText(p));
+  }
+
+  async function copyText(text, btn) {
+    const t = UI[state.lang];
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', 'true');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      const old = btn.textContent;
+      btn.textContent = t.copied;
+      btn.classList.add('btn-copied');
+      setTimeout(() => { btn.textContent = old; btn.classList.remove('btn-copied'); }, 2200);
+    } catch {}
+  }
+
+  function printPortalSheet(p) {
+    const t = UI[state.lang];
+    const checked = state.checked[p.id] || [];
+    const box = document.getElementById('printSheet');
+    box.textContent = '';
+    const addEl = (parent, tag, txt, css) => {
+      const el = document.createElement(tag);
+      if (txt) el.textContent = txt;
+      if (css) el.style.cssText = css;
+      parent.appendChild(el);
+      return el;
+    };
+    const head = addEl(box, 'div', '', 'border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:16px;');
+    addEl(head, 'h1', t.printHeading, 'font-size:18pt; margin:0 0 4px 0;');
+    addEl(head, 'p', t.printSub, 'font-size:10.5pt; margin:0;');
+
+    addEl(box, 'h2', p.name[state.lang], 'font-size:15pt; margin:0 0 4px 0;');
+    addEl(box, 'p', p.dept[state.lang], 'font-size:11pt; margin:0 0 6px 0;');
+    addEl(box, 'p', p.desc[state.lang], 'font-size:11pt; margin:0 0 14px 0;');
+
+    const tbl = addEl(box, 'table', '', 'width:100%; border-collapse:collapse; margin-bottom:18px; font-size:11pt;');
+    const row = (k, v) => {
+      const tr = addEl(tbl, 'tr');
+      addEl(tr, 'td', k, 'border:1px solid #000; padding:7px; font-weight:700; width:32%;');
+      addEl(tr, 'td', v, 'border:1px solid #000; padding:7px;');
+    };
+    row(t.linkLbl, p.url);
+    row(t.helpLbl, p.helpline);
+    if (p.waBot) row(t.waBot, p.waBot);
+    if (p.email) row(t.email, p.email);
+    row(t.verified, p.verified);
+
+    addEl(box, 'h3', t.printChecklist, 'font-size:12.5pt; margin:0 0 8px 0;');
+    const ul = addEl(box, 'ul', '', 'list-style:none; padding:0; margin:0 0 20px 0;');
+    p.docs[state.lang].forEach((d, idx) => {
+      addEl(ul, 'li', (checked.includes(idx) ? '[ ✓ ]  ' : '[   ]  ') + d, 'padding:7px 0; border-bottom:1px solid #ccc; font-size:11pt;');
+    });
+    addEl(box, 'p', t.printFooter, 'font-size:9.5pt; border-top:1px solid #000; padding-top:8px; margin:0;');
+    setTimeout(() => window.print(), 80);
+  }
+
+  function applyTheme() {
+    document.documentElement.classList.remove('dark', 'high-contrast');
+    if (state.theme === 'dark') document.documentElement.classList.add('dark');
+    if (state.theme === 'high-contrast') document.documentElement.classList.add('high-contrast');
+    document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme)));
+  }
+
+  function applySpacing() {
+    document.documentElement.classList.toggle('comfort-spacing', state.spacing);
+    const btn = document.getElementById('spacingBtn');
+    const t = UI[state.lang];
+    btn.setAttribute('aria-pressed', String(state.spacing));
+    btn.classList.toggle('btn-toggle-on', state.spacing);
+    btn.textContent = state.spacing ? t.spacingOn : t.spacing;
+  }
+
+  function applyFont() {
+    document.documentElement.style.fontSize = (16 * state.fontPct / 100) + 'px';
+    document.getElementById('fontLabel').textContent = state.fontPct + '%';
+  }
+
+  function renderUI() {
+    const t = UI[state.lang];
+    document.documentElement.lang = state.lang;
+    ['brandName','navPortals','navQuiz','navTools','headerCta','heroTitle','heroSubtitle','heroCta1','heroCta2','hubTitle','hubDesc','searchLbl','stateLbl','disabilityLbl','quizTitle','quizDesc','toolsTitle','toolsDesc'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && t[id]) el.textContent = t[id];
+    });
+    document.getElementById('voiceBtn').textContent = t.voiceBtn;
+    document.getElementById('clearSearchBtn').textContent = t.clear;
+    document.getElementById('themeLightBtn').textContent = t.light;
+    document.getElementById('themeDarkBtn').textContent = t.dark;
+    document.getElementById('themeContrastBtn').textContent = t.contrast;
+    document.getElementById('modalCopy').textContent = t.copy;
+    document.getElementById('modalPrint').textContent = t.print;
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+    applySpacing();
+    updateListenBtn();
+
+    const dSel = document.getElementById('disabilitySelect');
+    dSel.textContent = '';
+    Object.keys(t.dtypes).forEach(k => {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = t.dtypes[k];
+      if (k === state.dtype) o.selected = true;
+      dSel.appendChild(o);
+    });
+
+    const stateWrap = document.getElementById('stateSelectWrap');
+    stateWrap.style.display = state.cat === 'state' ? 'flex' : 'none';
+    const changeBtn = document.getElementById('changeStateBtn');
+    changeBtn.style.display = state.cat === 'state' && state.selectedState ? 'inline-flex' : 'none';
+    changeBtn.onclick = () => { state.selectedState = ''; save(); renderUI(); };
+
+    const stateSel = document.getElementById('stateSelect');
+    stateSel.textContent = '';
+    const blank = document.createElement('option'); blank.value = ''; blank.textContent = t.selectState; stateSel.appendChild(blank);
+    const g1 = document.createElement('optgroup'); g1.label = t.statesGrp;
+    const g2 = document.createElement('optgroup'); g2.label = t.utsGrp;
+    STATES.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.code; opt.textContent = s.name[state.lang];
+      if (s.code === state.selectedState) opt.selected = true;
+      (s.isUT ? g2 : g1).appendChild(opt);
+    });
+    stateSel.appendChild(g1); stateSel.appendChild(g2);
+
+    const catTabs = document.getElementById('catTabs');
+    catTabs.textContent = '';
+    Object.keys(t.cats).forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn-seg'; b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(state.cat === k));
+      b.textContent = t.cats[k];
+      b.onclick = () => { state.cat = k; renderUI(); };
+      catTabs.appendChild(b);
+    });
+
+    const quick = document.getElementById('quickTopics');
+    quick.textContent = '';
+    ['UDID', 'Railway', 'CCPD', 'Jobs', 'Scholarship', 'Niramaya', 'Maharashtra'].forEach(q => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = q; b.style.minHeight = '36px'; b.style.padding = '4px 12px';
+      b.onclick = () => { state.query = q; document.getElementById('searchInput').value = q; state.cat = 'all'; renderUI(); };
+      quick.appendChild(b);
+    });
+
+    renderPortals();
+    renderQuiz();
+  }
+
+  function renderPortals() {
+    const t = UI[state.lang];
+    const grid = document.getElementById('portalGrid');
+    const picker = document.getElementById('statePickerBox');
+    grid.textContent = '';
+    picker.textContent = '';
+    const q = state.query.trim().toLowerCase();
+
+    if (state.cat === 'state' && !state.selectedState && !q) {
+      picker.style.display = 'block';
+      const h = document.createElement('h3'); h.textContent = t.statesGrp + ' & ' + t.utsGrp;
+      const p = document.createElement('p'); p.className = 'dept'; p.textContent = t.selectState;
+      picker.appendChild(h); picker.appendChild(p);
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:10px;';
+      STATES.forEach(s => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.style.justifyContent = 'flex-start'; btn.style.whiteSpace = 'normal';
+        btn.textContent = s.name[state.lang] + (s.isUT ? ' (UT)' : '');
+        btn.onclick = () => { state.selectedState = s.code; save(); renderUI(); };
+        wrap.appendChild(btn);
+      });
+      picker.appendChild(wrap);
+      return;
+    }
+    picker.style.display = 'none';
+
+    const list = PORTALS.filter(p => {
+      if (state.dtype !== 'all' && p.dtypes && !p.dtypes.includes('all') && !p.dtypes.includes(state.dtype)) return false;
+      if (state.cat === 'state') {
+        if (p.scope !== 'state') return false;
+        if (state.selectedState && p.stateCode !== state.selectedState && !q) return false;
+      } else {
+        if (p.scope === 'state') {
+          if (!q || !p.kw.includes(q)) return false;
+        }
+        if (state.cat !== 'all' && p.category !== state.cat) return false;
+      }
+      if (!q) return true;
+      return (p.name.en + ' ' + p.name.mr + ' ' + p.name.hi + ' ' + p.domain + ' ' + p.kw + ' ' + p.desc.en).toLowerCase().includes(q);
+    });
+
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'No portals found. Try clearing your search or changing filters.';
+      grid.appendChild(empty);
+      return;
+    }
+
+    list.forEach(p => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      const checkedCount = (state.checked[p.id] || []).length;
+
+      const meta = document.createElement('div'); meta.className = 'card-meta';
+      const metaTxt = document.createElement('span');
+      metaTxt.textContent = (p.scope === 'central' ? 'Central' : p.stateCode + ' State') + ' · ' + p.domain;
+      const readBtn = document.createElement('button');
+      readBtn.type = 'button'; readBtn.style.minHeight = '36px'; readBtn.style.padding = '4px 10px'; readBtn.style.fontSize = '0.85rem';
+      readBtn.textContent = state.speakingId === p.id ? t.stop : t.readAloud;
+      readBtn.onclick = () => speak(p.id, p.name[state.lang] + '. ' + p.desc[state.lang]);
+      meta.appendChild(metaTxt); meta.appendChild(readBtn);
+
+      const h3 = document.createElement('h3'); h3.textContent = p.name[state.lang];
+      const dept = document.createElement('p'); dept.className = 'dept'; dept.textContent = p.dept[state.lang];
+      const desc = document.createElement('p'); desc.className = 'desc'; desc.textContent = p.desc[state.lang];
+
+      card.appendChild(meta); card.appendChild(h3); card.appendChild(dept); card.appendChild(desc);
+
+      if (p.email || p.waBot) {
+        const contacts = document.createElement('div'); contacts.className = 'card-contacts';
+        if (p.email) {
+          const em = document.createElement('a'); em.href = 'mailto:' + p.email; em.textContent = p.email;
+          contacts.appendChild(em);
+        }
+        if (p.waBot) {
+          const wb = document.createElement('a'); wb.href = 'https://wa.me/91' + p.waBot; wb.target = '_blank'; wb.rel = 'noopener noreferrer';
+          wb.style.color = 'var(--accent)'; wb.textContent = t.waBot + ': ' + p.waBot;
+          contacts.appendChild(wb);
+        }
+        card.appendChild(contacts);
+      }
+
+      const footer = document.createElement('div'); footer.className = 'card-footer';
+      const prog = document.createElement('div'); prog.className = 'tabular';
+      prog.style.cssText = 'display:flex; justify-content:space-between; gap:8px; font-size:0.84rem; color:var(--ink-muted);';
+      const leftP = document.createElement('span'); leftP.textContent = checkedCount + ' / ' + p.docs[state.lang].length + ' docs ready';
+      const rightP = document.createElement('span'); rightP.textContent = t.verified + ': ' + p.verified;
+      prog.appendChild(leftP); prog.appendChild(rightP);
+
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button'; openBtn.className = 'btn-primary'; openBtn.style.width = '100%';
+      openBtn.textContent = t.openBtn;
+      openBtn.onclick = () => openChecklist(p.id);
+
+      const row2 = document.createElement('div'); row2.className = 'card-row-2';
+      const callA = document.createElement('a'); callA.className = 'btn'; callA.href = 'tel:' + p.tel; callA.textContent = t.call + ': ' + p.helpline;
+      const waA = document.createElement('a'); waA.className = 'btn'; waA.href = waLink(p); waA.target = '_blank'; waA.rel = 'noopener noreferrer'; waA.textContent = t.wa;
+      row2.appendChild(callA); row2.appendChild(waA);
+
+      const row3 = document.createElement('div'); row3.className = 'card-row-2';
+      const copyB = document.createElement('button'); copyB.type = 'button'; copyB.textContent = t.copy;
+      copyB.onclick = () => copyText(summaryText(p), copyB);
+      const printB = document.createElement('button'); printB.type = 'button'; printB.textContent = t.print;
+      printB.onclick = () => printPortalSheet(p);
+      row3.appendChild(copyB); row3.appendChild(printB);
+
+      footer.appendChild(prog); footer.appendChild(openBtn); footer.appendChild(row2); footer.appendChild(row3);
+      card.appendChild(footer);
+      grid.appendChild(card);
+    });
+  }
+
+  function openChecklist(id) {
+    state.modalPortalId = id;
+    const p = PORTALS.find(x => x.id === id);
+    if (!p) return;
+    const t = UI[state.lang];
+    document.getElementById('modalDomain').textContent = p.domain + ' · ' + t.verified + ': ' + p.verified;
+    document.getElementById('modalTitle').textContent = p.name[state.lang];
+    document.getElementById('modalProceed').href = p.url;
+    document.getElementById('modalWhatsapp').href = waLink(p);
+    document.getElementById('modalCall').href = 'tel:' + p.tel;
+    document.getElementById('modalCall').textContent = t.call + ': ' + p.helpline;
+    document.getElementById('modalCopy').onclick = function() { copyText(summaryText(p), this); };
+    document.getElementById('modalPrint').onclick = () => printPortalSheet(p);
+
+    const mc = document.getElementById('modalContacts'); mc.textContent = '';
+    if (p.email) {
+      const a = document.createElement('a'); a.href = 'mailto:' + p.email; a.textContent = t.email + ': ' + p.email; mc.appendChild(a);
+    }
+    if (p.waBot) {
+      const a = document.createElement('a'); a.href = 'https://wa.me/91' + p.waBot; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.style.color = 'var(--accent)'; a.textContent = t.waBot + ': ' + p.waBot; mc.appendChild(a);
+    }
+    renderModalDocs();
+    document.getElementById('checklistModal').classList.add('open');
+  }
+
+  function renderModalDocs() {
+    const p = PORTALS.find(x => x.id === state.modalPortalId);
+    if (!p) return;
+    const arr = state.checked[p.id] || [];
+    const docs = p.docs[state.lang];
+    document.getElementById('modalProgress').textContent = arr.length + ' / ' + docs.length + ' documents ready';
+    const box = document.getElementById('modalDocs');
+    box.textContent = '';
+    docs.forEach((doc, i) => {
+      const label = document.createElement('label');
+      label.className = 'check-item' + (arr.includes(i) ? ' done' : '');
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = arr.includes(i);
+      cb.onchange = () => {
+        const cur = state.checked[p.id] || [];
+        state.checked[p.id] = cur.includes(i) ? cur.filter(x => x !== i) : cur.concat([i]);
+        save(); renderModalDocs(); renderPortals();
+      };
+      const sp = document.createElement('span'); sp.textContent = doc;
+      label.appendChild(cb); label.appendChild(sp);
+      box.appendChild(label);
+    });
+  }
+
+  document.getElementById('modalCloseBtn').onclick = () => document.getElementById('checklistModal').classList.remove('open');
+  document.getElementById('checklistModal').onclick = (e) => { if (e.target.id === 'checklistModal') e.currentTarget.classList.remove('open'); };
+
+  function renderQuiz() {
+    const t = UI[state.lang];
+    const box = document.getElementById('quizContainer');
+    box.textContent = '';
+    if (state.quizStep < QUIZ_I18N.length) {
+      const q = QUIZ_I18N[state.quizStep];
+      const prog = document.createElement('div'); prog.className = 'tabular'; prog.style.color = 'var(--ink-muted)'; prog.style.fontWeight = '600';
+      prog.textContent = t.step + ' ' + (state.quizStep + 1) + ' / ' + QUIZ_I18N.length;
+      const h = document.createElement('h3'); h.style.fontSize = '1.4rem'; h.style.margin = '10px 0'; h.textContent = q.q[state.lang];
+      if (q.key === 'state') {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; max-width:520px;';
+        const sel = document.createElement('select'); sel.style.flex = '1 1 240px';
+        const blank = document.createElement('option'); blank.value = ''; blank.textContent = t.selectState; sel.appendChild(blank);
+        const og1 = document.createElement('optgroup'); og1.label = t.statesGrp;
+        const og2 = document.createElement('optgroup'); og2.label = t.utsGrp;
+        STATES.forEach(s => {
+          const o = document.createElement('option'); o.value = s.code; o.textContent = s.name[state.lang];
+          (s.isUT ? og2 : og1).appendChild(o);
+        });
+        sel.appendChild(og1); sel.appendChild(og2);
+        const go = document.createElement('button'); go.type = 'button'; go.className = 'btn-primary'; go.textContent = t.seeResults;
+        go.onclick = () => {
+          if (!sel.value) return;
+          state.quizAnswers.state = sel.value; state.selectedState = sel.value; save();
+          state.quizStep++; renderQuiz();
+        };
+        row.appendChild(sel); row.appendChild(go);
+        box.appendChild(prog); box.appendChild(h); box.appendChild(row);
+      } else {
+        const opts = document.createElement('div'); opts.className = 'quiz-options';
+        q.opts.forEach(([val, lblObj]) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-opt'; b.textContent = lblObj[state.lang];
+          b.onclick = () => {
+            state.quizAnswers[q.key] = val;
+            state.quizStep++; renderQuiz();
+          };
+          opts.appendChild(b);
+        });
+        box.appendChild(prog); box.appendChild(h); box.appendChild(opts);
+      }
+    } else {
+      const a = state.quizAnswers;
+      const ids = [];
+      if (a.udid !== 'yes' || a.need === 'id') ids.push('udid');
+      if (a.need === 'education' || a.age === 'child') ids.push('nsp');
+      if (a.need === 'rehab' || a.age === 'child') { ids.push('depwd'); ids.push('niepid'); }
+      if (a.need === 'financial') { ids.push('national-trust'); if (a.age === 'youth' || a.age === 'adult') ids.push('nhfdc'); }
+      if (a.state && a.state !== 'OTHER') PORTALS.filter(p => p.stateCode === a.state).forEach(p => ids.push(p.id));
+      const unique = [...new Set(ids.length ? ids : ['udid', 'depwd'])];
+
+      const h = document.createElement('h3'); h.textContent = t.recTitle;
+      box.appendChild(h);
+      unique.forEach(id => {
+        const p = PORTALS.find(x => x.id === id);
+        if (!p) return;
+        const row = document.createElement('div'); row.className = 'match-note';
+        row.style.cssText = 'display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;';
+        const tx = document.createElement('span'); tx.textContent = p.name[state.lang] + ' (' + p.domain + ')';
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn-primary'; bt.textContent = t.openShort;
+        bt.onclick = () => openChecklist(p.id);
+        row.appendChild(tx); row.appendChild(bt); box.appendChild(row);
+      });
+      const reset = document.createElement('button'); reset.type = 'button'; reset.textContent = t.startOver; reset.style.marginTop = '12px';
+      reset.onclick = () => { state.quizStep = 0; state.quizAnswers = {}; renderQuiz(); };
+      box.appendChild(reset);
+    }
+  }
+
+  // Toolbar bindings
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { state.lang = b.dataset.lang; save(); renderUI(); });
+  document.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { state.theme = b.dataset.theme; save(); applyTheme(); });
+  document.getElementById('fontInc').onclick = () => { state.fontPct = Math.min(125, state.fontPct + 12.5); save(); applyFont(); };
+  document.getElementById('fontDec').onclick = () => { state.fontPct = Math.max(87.5, state.fontPct - 12.5); save(); applyFont(); };
+  document.getElementById('spacingBtn').onclick = () => { state.spacing = !state.spacing; save(); applySpacing(); };
+  document.getElementById('listenPageBtn').onclick = () => {
+    const t = UI[state.lang];
+    speak('page', t.heroTitle + ' ' + t.heroSubtitle);
+  };
+  document.getElementById('searchInput').oninput = (e) => { state.query = e.target.value; renderPortals(); };
+  document.getElementById('clearSearchBtn').onclick = () => { state.query = ''; document.getElementById('searchInput').value = ''; renderPortals(); };
+  document.getElementById('stateSelect').onchange = (e) => { state.selectedState = e.target.value; save(); renderUI(); };
+  document.getElementById('disabilitySelect').onchange = (e) => { state.dtype = e.target.value; renderPortals(); };
+
+  // Voice Search
+  document.getElementById('voiceBtn').onclick = () => {
+    const msg = document.getElementById('voiceMsg');
+    msg.textContent = '';
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { msg.textContent = 'Voice search requires Google Chrome.'; return; }
+    const rec = new SR();
+    rec.lang = { en: 'en-IN', mr: 'mr-IN', hi: 'hi-IN' }[state.lang];
+    document.getElementById('voiceBtn').textContent = UI[state.lang].listening;
+    rec.onresult = (ev) => {
+      const text = ev.results[0][0].transcript;
+      state.query = text; document.getElementById('searchInput').value = text; renderPortals();
+    };
+    rec.onerror = () => { msg.textContent = 'Could not hear clearly. Try again.'; };
+    rec.onend = () => { document.getElementById('voiceBtn').textContent = UI[state.lang].voiceBtn; };
+    rec.start();
+  };
+
+  // Photo Resizer (20 KB – 50 KB)
+  let currentPhotoData = null;
+  function runPhotoResize() {
+    if (!currentPhotoData) return;
+    const [tw, th] = document.getElementById('photoPreset').value.split('x').map(Number);
+    const [minKB, maxKB] = document.getElementById('photoRange').value.split('-').map(Number);
+    const img = new Image();
+    img.onload = async () => {
+      const ratio = tw / th; const sRatio = img.naturalWidth / img.naturalHeight;
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+      if (sRatio > ratio) { sw = img.naturalHeight * ratio; sx = (img.naturalWidth - sw) / 2; }
+      else { sh = img.naturalWidth / ratio; sy = 0; }
+      const canvas = document.createElement('canvas'); canvas.width = tw; canvas.height = th;
+      const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, tw, th);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+      let lo = 0.08, hi = 0.98, best = null;
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) / 2;
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', mid));
+        const kb = blob.size / 1024;
+        best = blob;
+        if (kb >= minKB && kb <= maxKB) { if (kb < (minKB + maxKB) * 0.55) lo = mid; else hi = mid; }
+        else if (kb > maxKB) hi = mid; else lo = mid;
+      }
+      const url = URL.createObjectURL(best);
+      const kb = best.size / 1024;
+      document.getElementById('resPreview').src = url;
+      document.getElementById('resKB').textContent = '(' + kb.toFixed(1) + ' KB)';
+      document.getElementById('photoDownload').href = url;
+      const st = document.getElementById('photoStatus');
+      const ok = kb >= minKB && kb <= maxKB;
+      st.className = ok ? 'status-ok' : 'status-warn';
+      st.textContent = (ok ? 'Ready to upload: ' : 'Closest achieved: ') + kb.toFixed(1) + ' KB (' + tw + ' × ' + th + ' px JPG)';
+      document.getElementById('photoOutput').style.display = 'block';
+    };
+    img.src = currentPhotoData;
+  }
+  document.getElementById('photoFile').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    document.getElementById('origKB').textContent = '(' + (f.size / 1024).toFixed(1) + ' KB)';
+    const r = new FileReader();
+    r.onload = () => { currentPhotoData = r.result; document.getElementById('origPreview').src = r.result; runPhotoResize(); };
+    r.readAsDataURL(f);
+  };
+  document.getElementById('photoPreset').onchange = runPhotoResize;
+  document.getElementById('photoRange').onchange = runPhotoResize;
+
+  // PDF helpers (shared by Scanned PDF Compressor and Photos-to-PDF)
+  function bytesToLatin1(bytes) {
+    const chunk = 0x8000; const parts = [];
+    for (let i = 0; i < bytes.length; i += chunk) parts.push(String.fromCharCode(...bytes.subarray(i, i + chunk)));
+    return parts.join('');
+  }
+  function buildPdf(imgs) {
+    const enc = new TextEncoder(); const chunks = []; const offs = [0]; let cur = 0;
+    const ps = s => { const b = enc.encode(s); chunks.push(b); cur += b.byteLength; };
+    const pb = b => { chunks.push(b); cur += b.byteLength; };
+    ps('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    const kids = imgs.map((_, i) => (5 + i * 3) + ' 0 R').join(' ');
+    offs.push(cur); ps('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offs.push(cur); ps('2 0 obj\n<< /Type /Pages /Count ' + imgs.length + ' /Kids [' + kids + '] >>\nendobj\n');
+    imgs.forEach((im, i) => {
+      const pw = 595.28, ph = 841.89, m = 18;
+      let w = pw - m * 2, h = w / (im.w / im.h);
+      if (h > ph - m * 2) { h = ph - m * 2; w = h * (im.w / im.h); }
+      const x = (pw - w) / 2, y = (ph - h) / 2;
+      const ii = 3 + i * 3, ci = 4 + i * 3, pi = 5 + i * 3;
+      offs.push(cur); ps(ii + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.b.byteLength + ' >>\nstream\n');
+      pb(im.b); ps('\nendstream\nendobj\n');
+      const cs = 'q\n' + w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm\n/Im0 Do\nQ\n';
+      offs.push(cur); ps(ci + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + 'endstream\nendobj\n');
+      offs.push(cur); ps(pi + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + ii + ' 0 R >> >> /Contents ' + ci + ' 0 R >>\nendobj\n');
+    });
+    const xref = cur; ps('xref\n0 ' + offs.length + '\n0000000000 65535 f \n');
+    for (let i = 1; i < offs.length; i++) ps(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+    ps('trailer\n<< /Size ' + offs.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    const out = new Uint8Array(cur); let pos = 0;
+    chunks.forEach(c => { out.set(c, pos); pos += c.byteLength; });
+    return new Blob([out], { type: 'application/pdf' });
+  }
+  async function recompressJpegBytes(jpegBytes, maxEdge, quality) {
+    const url = URL.createObjectURL(new Blob([jpegBytes], { type: 'image/jpeg' }));
+    try {
+      const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+      const s = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(120, Math.round(img.naturalWidth * s)), h = Math.max(120, Math.round(img.naturalHeight * s));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      const jb = await new Promise(r => c.toBlob(r, 'image/jpeg', quality));
+      return { b: new Uint8Array(await jb.arrayBuffer()), w, h };
+    } catch { return null; } finally { URL.revokeObjectURL(url); }
+  }
+  async function compressScannedPdf(sourceBytes, targetKB) {
+    const text = bytesToLatin1(sourceBytes);
+    const rx = /(\d+)\s+(\d+)\s+obj\s*<<([\s\S]*?)>>\s*stream\r?\n/g;
+    const cands = [];
+    let m;
+    while ((m = rx.exec(text)) !== null) {
+      const dict = m[3];
+      if (!/\/DCTDecode\b/.test(dict) || /\/JPXDecode|\/FlateDecode/.test(dict)) continue;
+      const sStart = m.index + m[0].length;
+      const endIdx = text.indexOf('endstream', sStart);
+      if (endIdx === -1) continue;
+      let sEnd = endIdx;
+      if (sourceBytes[sEnd - 1] === 0x0a) sEnd--;
+      if (sourceBytes[sEnd - 1] === 0x0d) sEnd--;
+      if (sourceBytes[sStart] === 0xff && sourceBytes[sStart + 1] === 0xd8) cands.push({ sStart, sEnd });
+    }
+    if (!cands.length) return null;
+    const ql = targetKB <= 120 ? [0.42, 0.3] : targetKB <= 250 ? [0.55, 0.4] : [0.68, 0.5];
+    const el = targetKB <= 120 ? [950, 760] : targetKB <= 250 ? [1200, 960] : [1400, 1150];
+    for (let pass = 0; pass < ql.length; pass++) {
+      const imgs = [];
+      for (const c of cands) {
+        const re = await recompressJpegBytes(sourceBytes.subarray(c.sStart, c.sEnd), el[pass], ql[pass]);
+        if (re) imgs.push(re);
+      }
+      if (!imgs.length) return null;
+      const blob = buildPdf(imgs);
+      if (blob.size <= targetKB * 1024 || pass === ql.length - 1) return { blob, count: imgs.length, saved: sourceBytes.byteLength - blob.size };
+    }
+    return null;
+  }
+
+  // PDF Size Checker + Scanned PDF Compressor
+  document.getElementById('pdfFile').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const kb = bytes.byteLength / 1024;
+    const box = document.getElementById('pdfResult');
+    box.textContent = '';
+    const head = document.createElement('p'); head.className = 'tabular'; head.style.fontWeight = '700';
+    head.textContent = f.name + ' — ' + (kb >= 1024 ? (kb / 1024).toFixed(2) + ' MB' : kb.toFixed(1) + ' KB');
+    box.appendChild(head);
+    [[100,'100 KB (UDID)'],[200,'200 KB (Scholarship)'],[500,'500 KB (Aaple Sarkar)'],[1024,'1 MB (Standard)']].forEach(([lim, lbl]) => {
+      const row = document.createElement('div'); row.className = 'limit-row';
+      const l = document.createElement('span'); l.textContent = lbl;
+      const r = document.createElement('strong');
+      r.style.color = kb <= lim ? 'var(--accent)' : 'var(--danger-ink)';
+      r.textContent = kb <= lim ? '✓ Fits limit' : '⚠ Too large';
+      row.appendChild(l); row.appendChild(r); box.appendChild(row);
+    });
+
+    const text = bytesToLatin1(bytes);
+    if (/\/DCTDecode\b/.test(text)) {
+      const cBtn = document.createElement('button'); cBtn.type = 'button'; cBtn.className = 'btn btn-primary';
+      cBtn.style.cssText = 'width:100%; margin-top:12px;';
+      cBtn.textContent = 'Shrink Scanned PDF Offline';
+      cBtn.onclick = async () => {
+        cBtn.disabled = true; cBtn.textContent = 'Compressing…';
+        const targetKB = Number(document.getElementById('pdfTarget').value);
+        const res = await compressScannedPdf(bytes, targetKB);
+        if (!res || res.saved <= 0) {
+          const note = document.createElement('div'); note.className = 'status-warn';
+          note.textContent = 'Already as small as possible offline. Try combining page photos below if needed.';
+          box.appendChild(note);
+        } else {
+          const st = document.createElement('div'); st.className = 'status-ok';
+          st.textContent = 'Shrunk to ' + (res.blob.size / 1024).toFixed(1) + ' KB (saved ' + (res.saved / 1024).toFixed(1) + ' KB across ' + res.count + ' page(s)).';
+          const a = document.createElement('a'); a.href = URL.createObjectURL(res.blob); a.download = 'compressed-' + f.name;
+          a.className = 'btn btn-primary'; a.style.width = '100%'; a.textContent = 'Download Smaller PDF';
+          box.appendChild(st); box.appendChild(a);
+        }
+        cBtn.remove();
+      };
+      box.appendChild(cBtn);
+    }
+  };
+
+  // Photos -> Compact PDF Writer
+  document.getElementById('pdfImgs').onchange = async (e) => {
+    const files = Array.from(e.target.files).slice(0, 5); if (!files.length) return;
+    const target = Number(document.getElementById('pdfTarget').value) * 1024;
+    const loadImg = f => new Promise(res => {
+      const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => res(im); im.src = r.result; }; r.readAsDataURL(f);
+    });
+    const loaded = await Promise.all(files.map(loadImg));
+    let edge = 1200, q = 0.72, blob = null;
+    for (let k = 0; k < 4; k++) {
+      const jpegs = [];
+      for (const im of loaded) {
+        const s = Math.min(1, edge / Math.max(im.naturalWidth, im.naturalHeight));
+        const w = Math.max(240, Math.round(im.naturalWidth * s)), h = Math.max(240, Math.round(im.naturalHeight * s));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(im, 0, 0, w, h);
+        const jb = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+        jpegs.push({ b: new Uint8Array(await jb.arrayBuffer()), w, h });
+      }
+      blob = buildPdf(jpegs);
+      if (blob.size <= target) break;
+      edge = Math.round(edge * 0.78); q = Math.max(0.3, q - 0.14);
+    }
+    const url = URL.createObjectURL(blob);
+    const out = document.getElementById('pdfBuildResult'); out.textContent = '';
+    const st = document.createElement('div'); st.className = 'status-ok';
+    st.textContent = 'Created ' + files.length + '-page PDF (' + (blob.size / 1024).toFixed(1) + ' KB)';
+    const a = document.createElement('a'); a.href = url; a.download = 'chaitanya-document.pdf'; a.className = 'btn btn-primary'; a.style.width = '100%'; a.textContent = 'Download Compact PDF';
+    out.appendChild(st); out.appendChild(a);
+  };
+
+  applyTheme(); applyFont(); renderUI();
+})();
+</script>
+</body>
+</html>

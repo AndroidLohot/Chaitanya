@@ -1,0 +1,199 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, .high-contrast, .high-contrast *));
+
+:root {
+  --font-display: 'Bricolage Grotesque', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-body: 'Public Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --canvas: #f7f9f7;
+  --surface: #ffffff;
+  --surface-subtle: #edf2ee;
+  --ink: #13201b;
+  --ink-muted: #42544d;
+  --border: #d2dcd6;
+  --border-strong: #9fb2a7;
+  --accent: #166534;
+  --accent-hover: #14532d;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6f2ea;
+  --accent-soft-ink: #14532d;
+  --link: #1e3a8a;
+  --whatsapp: #126138;
+  --whatsapp-hover: #0e4d2c;
+  --danger-bg: #fef2f2;
+  --danger-ink: #991b1b;
+  --danger-border: #fecaca;
+  --focus-ring: #166534;
+}
+
+.dark {
+  --canvas: #0d1411;
+  --surface: #141f1a;
+  --surface-subtle: #1b2a23;
+  --ink: #f1f6f3;
+  --ink-muted: #bdd0c7;
+  --border: #2b3f36;
+  --border-strong: #4b685b;
+  --accent: #15803d;
+  --accent-hover: #16a34a;
+  --accent-ink: #ffffff;
+  --accent-soft: #173324;
+  --accent-soft-ink: #bbf7d0;
+  --link: #93c5fd;
+  --whatsapp: #15803d;
+  --whatsapp-hover: #16a34a;
+  --danger-bg: #351414;
+  --danger-ink: #fecaca;
+  --danger-border: #7f1d1d;
+  --focus-ring: #4ade80;
+}
+
+.high-contrast {
+  --canvas: #000000;
+  --surface: #0a0a0a;
+  --surface-subtle: #171717;
+  --ink: #ffffff;
+  --ink-muted: #f5f5f5;
+  --border: #ffffff;
+  --border-strong: #ffffff;
+  --accent: #facc15;
+  --accent-hover: #fde047;
+  --accent-ink: #000000;
+  --accent-soft: #1f1f1f;
+  --accent-soft-ink: #fde047;
+  --link: #fde047;
+  --whatsapp: #facc15;
+  --whatsapp-hover: #fde047;
+  --danger-bg: #000000;
+  --danger-ink: #ff8a8a;
+  --danger-border: #ffffff;
+  --focus-ring: #facc15;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-body);
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.dark body,
+.high-contrast body {
+  letter-spacing: 0.01em;
+}
+
+/* High-visibility focus indicators for keyboard & screen reader navigation */
+*:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 12px 20px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  border-radius: 0 0 8px 0;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* High-contrast explicit button clarity */
+.high-contrast a,
+.high-contrast button {
+  text-underline-offset: 4px;
+}
+
+.high-contrast .hc-border {
+  border-width: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Comfort Spacing (dyslexia-friendly letter, word & line spacing) */
+.comfort-spacing body {
+  letter-spacing: 0.055em;
+  word-spacing: 0.14em;
+  line-height: 1.85;
+}
+
+.comfort-spacing h1,
+.comfort-spacing h2,
+.comfort-spacing h3,
+.comfort-spacing h4 {
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+}
+
+/* Print-only Cybercafé / Helper Summary sheet */
+.print-sheet-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  .dark,
+  .dark body,
+  .high-contrast,
+  .high-contrast body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt !important;
+    letter-spacing: 0 !important;
+    word-spacing: 0 !important;
+  }
+
+  .no-print,
+  header,
+  footer,
+  main,
+  [role="dialog"],
+  [role="presentation"] {
+    display: none !important;
+  }
+
+  .print-sheet-only {
+    display: block !important;
+    width: 100% !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+}
